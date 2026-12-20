@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FaLayerGroup, FaRedo, FaLink, FaCheck, FaTimes } from 'react-icons/fa';
 import { DEMO_TEMPLATES } from '../config/templates';
+import { STUDIO_BRAND } from '../config/studio';
 import { useLocale } from '../context/useLocale';
 import { localizeInvitationConfig } from '../config/locales/invitationTranslations';
 import { UI_COPY, pickText } from '../config/locales/uiCopy';
@@ -51,10 +52,17 @@ export default function DemoSwitcher({
             transition={{ duration: 0.22 }}
             className="w-72 rounded-2xl border border-taupe/40 bg-espresso/95 p-4 text-cream shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-sans text-[10px] tracking-[0.22em] uppercase text-sand/85 font-semibold">
-                {pickText(UI_COPY.demoSwitcher.heading, locale)} ({localizedTemplates.length})
-              </span>
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src={STUDIO_BRAND.logo}
+                  alt={STUDIO_BRAND.nameEn}
+                  className="h-6 w-6 rounded-full object-cover ring-1 ring-taupe/45 shrink-0"
+                />
+                <span className="font-sans text-[10px] tracking-[0.18em] uppercase text-sand/85 font-semibold truncate">
+                  {pickText(UI_COPY.demoSwitcher.heading, locale)} ({localizedTemplates.length})
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}

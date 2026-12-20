@@ -1,3 +1,4 @@
+import { STUDIO_BRAND } from '../studio';
 import type { LocaleCode } from '../../types/cultural';
 import type { InvitationConfig } from '../../types/invitation';
 
@@ -91,7 +92,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'አብረን ለማክበር በጉጉት እንጠብቃለን።',
       tagline: 'ኤስፕሬሶ እና ወርቅ ሲግኔቸር ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   garden: {
@@ -193,7 +194,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ፍቅር ከእናንተ ጋር ሲጋራ የበለጠ ያብባል።',
       tagline: 'የአትክልት ሮማንስ ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   editorial: {
@@ -276,7 +277,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'በጭፈራው መድረክ ላይ እንገናኝ።',
       tagline: 'ዘ ኤዲቶሪያል እትም ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   heritage: {
@@ -358,7 +359,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'በፍቅር፣ በምስጋና እና በሞቀ ምርቃት።',
       tagline: 'ሮያል ሄሪቴጅ እትም ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   savethedate: {
@@ -415,7 +416,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ቀኑን ይያዙ — መደበኛ ግብዣ በቅርቡ ይደርስዎታል።',
       tagline: 'ሚድናይት ሴቭ ዘ ዴት ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   tilet: {
@@ -437,7 +438,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'በምስጋና፣ በደስታ እና በሞቀ የኢትዮጵያ እንግዳ ተቀባይነት።',
       tagline: 'ጥበብ እና ሐበሻ ዘመናዊ ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   meskel: {
@@ -457,7 +458,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ፍቅርን በሙሉ አበባ ላይ እናክብር።',
       tagline: 'አደይ አበባ ቤንቶ ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   jebena: {
@@ -477,7 +478,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ከቀላል ካርድ እስከ ሙሉ ጥቅል — ለእርስዎ ሰርግ የተዘጋጀ።',
       tagline: 'ቡና እና ሊነን ጥቅል መምረጫ',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   axum: {
@@ -502,7 +503,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ይህን ልዩ ቀን ከእናንተ ጋር በመጋራታችን ክብር ይሰማናል።',
       tagline: 'አክሱም ሳንድስቶን ሬይል ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   zema: {
@@ -534,7 +535,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'እያንዳንዱ የጋራ ወቅትዎ እንደ ጣፋጭ ዜማ ይሁን።',
       tagline: 'ዜማ ኢንዲጎ ካርድ ዴክ ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
   lalibela: {
@@ -566,7 +567,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     footer: {
       message: 'ከቤተሰቦቻችን በፍቅር እና በዘላለማዊ ምርቃት።',
       tagline: 'ላሊበላ አደባባይ ብሮድሺት ቴምፕሌት',
-      brandName: 'የግብዣ ስቱዲዮዎ',
+      brandName: STUDIO_BRAND.nameAm,
     },
   },
 };

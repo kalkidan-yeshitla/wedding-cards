@@ -1,3 +1,4 @@
+import { STUDIO_BRAND } from './studio';
 import type { InvitationConfig, TemplateId } from '../types/invitation';
 
 const DEFAULT_MAP_EMBED =
@@ -112,7 +113,8 @@ export const classicDemoTemplate: InvitationConfig = {
   footer: {
     message: "We can't wait to celebrate with you.",
     tagline: 'Espresso & Gold Signature Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: true,
@@ -274,7 +276,8 @@ export const gardenDemoTemplate: InvitationConfig = {
   footer: {
     message: 'Love grows best when shared with you.',
     tagline: 'Garden Romance Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: true,
@@ -426,7 +429,8 @@ export const editorialDemoTemplate: InvitationConfig = {
   footer: {
     message: 'See you on the dance floor.',
     tagline: 'The Editorial Issue Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -566,7 +570,8 @@ export const heritageDemoTemplate: InvitationConfig = {
   footer: {
     message: 'With love, gratitude, and warm blessings.',
     tagline: 'Royal Heritage Edition Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: true,
@@ -695,7 +700,8 @@ export const saveTheDateDemoTemplate: InvitationConfig = {
   footer: {
     message: 'Save the date — formal invitation to follow.',
     tagline: 'Midnight Save the Date Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -802,7 +808,8 @@ export const tiletDemoTemplate: InvitationConfig = {
   footer: {
     message: 'With gratitude, joy, and warm Ethiopian hospitality.',
     tagline: 'Tibeb & Habesha Modern Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: true,
@@ -907,7 +914,8 @@ export const meskelDemoTemplate: InvitationConfig = {
   footer: {
     message: 'Celebrating love in full bloom.',
     tagline: 'Adey Abeba Bento Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -1011,7 +1019,8 @@ export const jebenaDemoTemplate: InvitationConfig = {
   footer: {
     message: 'Tailored to your celebration — from simple card to full suite.',
     tagline: 'Bunna & Linen Package Builder',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -1115,7 +1124,8 @@ export const axumDemoTemplate: InvitationConfig = {
   footer: {
     message: 'Honored to share this milestone with you.',
     tagline: 'Axum Sandstone Rail Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -1227,7 +1237,8 @@ export const zemaDemoTemplate: InvitationConfig = {
   footer: {
     message: 'May every season together sound like harmony.',
     tagline: 'Zema Indigo Card Deck Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,
@@ -1340,7 +1351,8 @@ export const lalibelaDemoTemplate: InvitationConfig = {
   footer: {
     message: 'With love and timeless blessings from our families.',
     tagline: 'Lalibela Courtyard Broadsheet Template',
-    brandName: 'Your Invitation Studio',
+    brandName: STUDIO_BRAND.nameEn,
+    brandUrl: STUDIO_BRAND.url,
   },
   features: {
     envelope: false,

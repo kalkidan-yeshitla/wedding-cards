@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { FaHeart } from 'react-icons/fa';
 import { useLocale } from '../context/useLocale';
 import { UI_COPY, pickText } from '../config/locales/uiCopy';
+import { STUDIO_BRAND } from '../config/studio';
 
 interface FooterProps {
   message?: string;
@@ -29,21 +30,29 @@ const Footer = ({
         {tagline}
       </p>
       {brandName && (
-        <p className="font-sans text-[11px] tracking-[0.2em] uppercase text-footer-text/60 mt-4">
-          {pickText(UI_COPY.footer.craftedBy, locale)}{' '}
-          {brandUrl ? (
-            <a
-              href={brandUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-footer-accent/60 underline-offset-4 hover:text-footer-text transition-colors"
-            >
-              {brandName}
-            </a>
-          ) : (
-            brandName
-          )}
-        </p>
+        <div className="mt-6 flex flex-col items-center gap-2.5">
+          <img
+            src={STUDIO_BRAND.logo}
+            alt={brandName}
+            className="h-9 w-9 rounded-full object-cover ring-1 ring-footer-accent/50 shadow-sm"
+            loading="lazy"
+          />
+          <p className="font-sans text-[11px] tracking-[0.2em] uppercase text-footer-text/70">
+            {pickText(UI_COPY.footer.craftedBy, locale)}{' '}
+            {brandUrl ? (
+              <a
+                href={brandUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-footer-accent/60 underline-offset-4 hover:text-footer-text transition-colors"
+              >
+                {brandName}
+              </a>
+            ) : (
+              brandName
+            )}
+          </p>
+        </div>
       )}
     </footer>
   );
