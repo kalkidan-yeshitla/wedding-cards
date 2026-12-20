@@ -11,6 +11,9 @@ import {
 } from 'react-icons/fa';
 import Footer from '../components/Footer';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
+import { toSafeSlug } from '../utils/ethiopianCalendar';
+import { useLocale } from '../context/useLocale';
+import { UI_COPY, pickText } from '../config/locales/uiCopy';
 import type { InvitationConfig } from '../types/invitation';
 
 interface TemplateProps {
@@ -134,8 +137,10 @@ const PETALS = [
 ];
 
 export default function SaveTheDateTemplate({ config }: TemplateProps) {
+  const { locale } = useLocale();
   const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(config.countdown.targetDate));
   const [copied, setCopied] = useState(false);
+  const weekdays = UI_COPY.saveTheDate.weekdays[locale] || WEEKDAYS;
 
   const cal = config.calendarEvent;
   const monthCells = useMemo(
@@ -146,11 +151,12 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
   const weekdayLabel = useMemo(
     () =>
       cal
-        ? new Date(cal.year, cal.monthIndex, cal.highlightDay).toLocaleDateString('en-US', {
-            weekday: 'long',
-          })
+        ? new Date(cal.year, cal.monthIndex, cal.highlightDay).toLocaleDateString(
+            locale === 'am' ? 'am-ET' : 'en-US',
+            { weekday: 'long' }
+          )
         : '',
-    [cal]
+    [cal, locale]
   );
 
   const googleCalendarUrl = useMemo(
@@ -191,7 +197,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
   const primaryEvent = config.eventsSection.events[0];
 
   return (
-    <main className="min-h-screen bg-[#0e1726] text-[#f5f2eb] relative overflow-hidden">
+    <main className="min-h-screen bg-[var(--s-bg)] text-[var(--s-ink)] relative overflow-hidden transition-colors duration-300">
       {/* ================= FLORAL HERO SECTION ================= */}
       <section className="relative min-h-[96vh] flex items-center justify-center overflow-hidden px-6 py-20">
         {/* Background floral candlelit roses photo */}
@@ -204,8 +210,8 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
         />
 
         {/* Deep midnight navy atmospheric tint + bottom blend */}
-        <div className="absolute inset-0 bg-[#0e1726]/65" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0e1726]/75 via-[#0e1726]/35 to-[#0e1726]" />
+        <div className="absolute inset-0" style={{ backgroundColor: 'var(--s-hero-tint)' }} />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0e1726]/70 via-[#0e1726]/28 to-[var(--s-bg)]" />
 
         {/* Delicate floating champagne petals */}
         {PETALS.map((petal, idx) => (
@@ -277,19 +283,19 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
 
           <a
             href="#calendar-card"
-            className="inline-flex items-center gap-2.5 rounded-full bg-[#d8c3a5] text-[#0e1726] px-8 py-3.5 font-sans text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#e8d8c2] transition-all shadow-[0_14px_35px_rgba(0,0,0,0.35)]"
+            className="inline-flex items-center gap-2.5 rounded-full bg-[var(--s-accent)] text-[var(--s-accent-ink)] px-8 py-3.5 font-sans text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[var(--s-accent-hover)] transition-all shadow-[0_14px_35px_rgba(0,0,0,0.35)]"
           >
             <FaCalendarPlus className="text-sm" />
-            <span>Save to Calendar</span>
+            <span>{pickText(UI_COPY.saveTheDate.saveToCalendar, locale)}</span>
           </a>
 
           <motion.div
-            className="mt-12 flex flex-col items-center gap-2 text-[#d8c3a5]/70"
+            className="mt-12 flex flex-col items-center gap-2 text-[#d8c3a5]/80"
             animate={{ y: [0, 6, 0] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
           >
             <span className="font-sans text-[9px] tracking-[0.3em] uppercase">
-              Scroll Down
+              {pickText(UI_COPY.saveTheDate.scrollDown, locale)}
             </span>
             <FaChevronDown className="text-xs" />
           </motion.div>
@@ -298,8 +304,8 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
 
       {/* ================= CALENDAR & DETAILS ================= */}
       <div className="relative z-10 max-w-xl mx-auto px-5 pt-10 pb-20">
-        {/* Subtle midnight radial ambient glow */}
-        <div className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 w-[560px] h-[420px] bg-[#d8c3a5]/8 blur-[120px] rounded-full -z-10" />
+        {/* Subtle radial ambient glow */}
+        <div className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 w-[560px] h-[420px] bg-[var(--s-accent)]/10 blur-[120px] rounded-full -z-10" />
 
         {/* CENTERPIECE: FLORAL CALENDAR POSTCARD */}
         {cal && (
@@ -309,31 +315,31 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9 }}
-            className="relative overflow-hidden rounded-3xl border border-[#d8c3a5]/35 bg-[#142035]/88 backdrop-blur-md p-6 sm:p-9 shadow-[0_28px_70px_rgba(0,0,0,0.5)] mb-8 scroll-mt-10"
+            className="relative overflow-hidden rounded-3xl border border-[var(--s-accent)]/35 bg-[var(--s-surface)]/92 backdrop-blur-md p-6 sm:p-9 shadow-[0_28px_70px_rgba(0,0,0,0.22)] mb-8 scroll-mt-10"
           >
             {/* Delicate inner floral accents */}
-            <FloralCorner className="pointer-events-none absolute -top-2 -right-2 w-24 h-24 text-[#d8c3a5]/25 -scale-x-100" />
-            <FloralCorner className="pointer-events-none absolute -bottom-2 -left-2 w-24 h-24 text-[#d8c3a5]/20 -scale-y-100" />
+            <FloralCorner className="pointer-events-none absolute -top-2 -right-2 w-24 h-24 text-[var(--s-accent)]/25 -scale-x-100" />
+            <FloralCorner className="pointer-events-none absolute -bottom-2 -left-2 w-24 h-24 text-[var(--s-accent)]/20 -scale-y-100" />
 
             <div className="relative z-10">
               {/* Card header */}
-              <div className="flex items-center justify-between border-b border-[#d8c3a5]/20 pb-4 mb-6">
+              <div className="flex items-center justify-between border-b border-[var(--s-accent)]/20 pb-4 mb-6">
                 <div>
-                  <p className="font-sans text-[10px] tracking-[0.28em] uppercase text-[#8e9aaf]">
-                    Mark Your Calendar
+                  <p className="font-sans text-[10px] tracking-[0.28em] uppercase text-[var(--s-muted)]">
+                    {pickText(UI_COPY.saveTheDate.markYourCalendar, locale)}
                   </p>
                   <h2
-                    className="text-3xl text-[#f5f2eb] leading-tight"
+                    className="text-3xl text-[var(--s-ink)] leading-tight"
                     style={{ fontFamily: 'var(--font-serif)' }}
                   >
                     {cal.monthLabel} {cal.year}
                   </h2>
                 </div>
                 <div className="flex flex-col items-end">
-                  <span className="font-serif text-4xl text-[#d8c3a5] leading-none">
+                  <span className="font-serif text-4xl text-[var(--s-accent)] leading-none">
                     {String(cal.highlightDay).padStart(2, '0')}
                   </span>
-                  <span className="font-sans text-[9px] tracking-[0.22em] uppercase text-[#8e9aaf] mt-1">
+                  <span className="font-sans text-[9px] tracking-[0.22em] uppercase text-[var(--s-muted)] mt-1">
                     {weekdayLabel}
                   </span>
                 </div>
@@ -341,10 +347,10 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
 
               {/* Rendered monthly calendar grid */}
               <div className="grid grid-cols-7 gap-y-2.5 text-center mb-8">
-                {WEEKDAYS.map((day) => (
+                {weekdays.map((day) => (
                   <div
                     key={day}
-                    className="font-sans text-[10px] tracking-[0.18em] uppercase text-[#8e9aaf] pb-1"
+                    className="font-sans text-[10px] tracking-[0.18em] uppercase text-[var(--s-muted)] pb-1"
                   >
                     {day}
                   </div>
@@ -360,13 +366,13 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
                         <span
                           className={`relative flex h-9 w-9 items-center justify-center rounded-full font-sans text-xs transition-all ${
                             isWeddingDay
-                              ? 'bg-[#d8c3a5] text-[#0e1726] font-bold shadow-[0_0_24px_rgba(216,195,165,0.45)] ring-4 ring-[#d8c3a5]/20'
-                              : 'text-[#d8cfc0]/75'
+                              ? 'bg-[var(--s-accent)] text-[var(--s-accent-ink)] font-bold shadow-[0_0_24px_rgba(216,195,165,0.45)] ring-4 ring-[var(--s-accent)]/20'
+                              : 'text-[var(--s-soft)]/80'
                           }`}
                         >
                           {day}
                           {isWeddingDay && (
-                            <FaHeart className="absolute -bottom-1.5 text-[8px] text-[#f5f2eb]" />
+                            <FaHeart className="absolute -bottom-1.5 text-[8px] text-[var(--s-ink)]" />
                           )}
                         </span>
                       )}
@@ -381,10 +387,10 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
                   href={googleCalendarUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-[#d8c3a5] text-[#0e1726] py-3.5 px-6 font-sans text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#e7d6be] transition-colors shadow-lg"
+                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--s-accent)] text-[var(--s-accent-ink)] py-3.5 px-6 font-sans text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[var(--s-accent-hover)] transition-colors shadow-lg"
                 >
                   <FaCalendarPlus className="text-sm" />
-                  <span>Save to Google Calendar</span>
+                  <span>{pickText(UI_COPY.saveTheDate.saveGoogleCalendar, locale)}</span>
                 </a>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -393,26 +399,26 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
                     onClick={() =>
                       downloadIcsFile(
                         cal,
-                        `${config.coupleLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-wedding.ics`
+                        `${toSafeSlug(config.coupleLabel)}-wedding.ics`
                       )
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8c3a5]/35 bg-white/[0.03] hover:bg-[#d8c3a5]/15 py-2.5 px-4 font-sans text-[10px] tracking-[0.18em] uppercase text-[#d8cfc0] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--s-accent)]/35 bg-current/[0.03] hover:bg-[var(--s-accent)]/15 py-2.5 px-4 font-sans text-[10px] tracking-[0.18em] uppercase text-[var(--s-soft)] transition-colors cursor-pointer"
                   >
-                    <FaDownload className="text-[10px] text-[#d8c3a5]" />
-                    <span>Apple / Outlook (.ics)</span>
+                    <FaDownload className="text-[10px] text-[var(--s-accent)]" />
+                    <span>{pickText(UI_COPY.saveTheDate.downloadIcs, locale)}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8c3a5]/35 bg-white/[0.03] hover:bg-[#d8c3a5]/15 py-2.5 px-4 font-sans text-[10px] tracking-[0.18em] uppercase text-[#d8cfc0] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--s-accent)]/35 bg-current/[0.03] hover:bg-[var(--s-accent)]/15 py-2.5 px-4 font-sans text-[10px] tracking-[0.18em] uppercase text-[var(--s-soft)] transition-colors cursor-pointer"
                   >
                     {copied ? (
-                      <FaCheck className="text-[10px] text-[#d8c3a5]" />
+                      <FaCheck className="text-[10px] text-[var(--s-accent)]" />
                     ) : (
-                      <FaShareAlt className="text-[10px] text-[#d8c3a5]" />
+                      <FaShareAlt className="text-[10px] text-[var(--s-accent)]" />
                     )}
-                    <span>{copied ? 'Link Copied' : 'Share Date'}</span>
+                    <span>{copied ? pickText(UI_COPY.saveTheDate.linkCopied, locale) : pickText(UI_COPY.saveTheDate.shareDate, locale)}</span>
                   </button>
                 </div>
               </div>
@@ -420,7 +426,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
           </motion.section>
         )}
 
-        <FloralDivider className="w-48 h-7 mx-auto text-[#d8c3a5]/60 mb-8" />
+        <FloralDivider className="w-48 h-7 mx-auto text-[var(--s-accent)]/60 mb-8" />
 
         {/* COMPACT COUNTDOWN STRIP */}
         {config.features.countdown && (
@@ -432,22 +438,22 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             className="grid grid-cols-4 gap-2.5 sm:gap-4 mb-8"
           >
             {[
-              { label: 'Days', value: timeLeft.days },
-              { label: 'Hours', value: timeLeft.hours },
-              { label: 'Mins', value: timeLeft.minutes },
-              { label: 'Secs', value: timeLeft.seconds },
+              { label: pickText(UI_COPY.countdown.days, locale), value: timeLeft.days },
+              { label: pickText(UI_COPY.countdown.hours, locale), value: timeLeft.hours },
+              { label: pickText(UI_COPY.countdown.minsShort, locale), value: timeLeft.minutes },
+              { label: pickText(UI_COPY.countdown.secsShort, locale), value: timeLeft.seconds },
             ].map((u) => (
               <div
                 key={u.label}
-                className="rounded-2xl border border-[#d8c3a5]/25 bg-[#142035]/65 py-4 px-2 text-center"
+                className="rounded-2xl border border-[var(--s-accent)]/25 bg-[var(--s-surface)]/80 py-4 px-2 text-center"
               >
                 <div
-                  className="text-2xl sm:text-4xl text-[#d8c3a5] font-light"
+                  className="text-2xl sm:text-4xl text-[var(--s-accent)] font-light"
                   style={{ fontFamily: 'var(--font-serif)' }}
                 >
                   {String(u.value).padStart(2, '0')}
                 </div>
-                <div className="font-sans text-[9px] tracking-[0.22em] uppercase text-[#8e9aaf] mt-1">
+                <div className="font-sans text-[9px] tracking-[0.22em] uppercase text-[var(--s-muted)] mt-1">
                   {u.label}
                 </div>
               </div>
@@ -462,19 +468,19 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="rounded-2xl border border-[#d8c3a5]/25 bg-[#142035]/65 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+            className="rounded-2xl border border-[var(--s-accent)]/25 bg-[var(--s-surface)]/80 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
           >
             <div>
-              <p className="font-sans text-[10px] tracking-[0.26em] uppercase text-[#d8c3a5] mb-1.5">
+              <p className="font-sans text-[10px] tracking-[0.26em] uppercase text-[var(--s-accent)] mb-1.5">
                 {primaryEvent.dateDisplay} • {primaryEvent.timeDisplay}
               </p>
               <h3
-                className="text-2xl text-[#f5f2eb] mb-1"
+                className="text-2xl text-[var(--s-ink)] mb-1"
                 style={{ fontFamily: 'var(--font-serif)' }}
               >
                 {primaryEvent.venueName}
               </h3>
-              <p className="font-sans text-xs text-[#8e9aaf]">
+              <p className="font-sans text-xs text-[var(--s-muted)]">
                 {primaryEvent.address}
               </p>
             </div>
@@ -483,7 +489,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
               href={primaryEvent.mapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full border border-[#d8c3a5]/45 px-5 py-2.5 font-sans text-[10px] tracking-[0.2em] uppercase text-[#d8c3a5] hover:bg-[#d8c3a5] hover:text-[#0e1726] transition-colors"
+              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--s-accent)]/45 px-5 py-2.5 font-sans text-[10px] tracking-[0.2em] uppercase text-[var(--s-accent)] hover:bg-[var(--s-accent)] hover:text-[var(--s-accent-ink)] transition-colors"
             >
               <FaMapMarkerAlt className="text-[11px]" />
               <span>{primaryEvent.ctaLabel || 'Location'}</span>
@@ -491,8 +497,8 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
           </motion.section>
         )}
 
-        <p className="text-center font-serif italic text-sm text-[#8e9aaf] mt-8">
-          Formal invitation with full schedule to follow.
+        <p className="text-center font-serif italic text-sm text-[var(--s-muted)] mt-8">
+          {pickText(UI_COPY.saveTheDate.formalFollow, locale)}
         </p>
       </div>
 

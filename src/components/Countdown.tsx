@@ -1,6 +1,8 @@
 // src/components/Countdown.tsx
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { useLocale } from '../context/useLocale';
+import { UI_COPY, pickText } from '../config/locales/uiCopy';
 
 interface TimeLeft {
   days: number;
@@ -33,6 +35,7 @@ export default function Countdown({
   subtitle = 'The countdown to our special day begins!',
   eventReminder,
 }: CountdownProps) {
+  const { locale } = useLocale();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(targetDate));
 
   useEffect(() => {
@@ -41,10 +44,10 @@ export default function Countdown({
   }, [targetDate]);
 
   const units: { label: string; value: number }[] = [
-    { label: 'Days', value: timeLeft.days },
-    { label: 'Hours', value: timeLeft.hours },
-    { label: 'Minutes', value: timeLeft.minutes },
-    { label: 'Seconds', value: timeLeft.seconds },
+    { label: pickText(UI_COPY.countdown.days, locale), value: timeLeft.days },
+    { label: pickText(UI_COPY.countdown.hours, locale), value: timeLeft.hours },
+    { label: pickText(UI_COPY.countdown.minutes, locale), value: timeLeft.minutes },
+    { label: pickText(UI_COPY.countdown.seconds, locale), value: timeLeft.seconds },
   ];
 
   return (

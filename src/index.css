@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Noto+Sans+Ethiopic:wght@400;500;600&family=Noto+Serif+Ethiopic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 @import "tailwindcss";
 
 :root,
@@ -140,6 +140,13 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
+/* Harmonized Ge'ez/Ethiopic script pairing across all 8 templates */
+:root[lang="am"] {
+  --font-serif: 'Noto Serif Ethiopic', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Noto Serif Ethiopic', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Noto Sans Ethiopic', 'DM Sans', 'Inter', system-ui, sans-serif;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
@@ -185,3 +192,356 @@ body {
   backface-visibility: hidden;
   transform-style: preserve-3d;
 }
+
+/* #region Universal Dark & Light Mode Overrides (All 8 Templates) */
+
+/* Classic (Espresso & Gold) — Light Parchment Counterpart */
+:root[data-theme="espresso"][data-mode="light"] {
+  --color-cream: #2a221d;
+  --color-blush: #efe6db;
+  --color-sand: #5c4b3f;
+  --color-taupe: #8a6b54;
+  --color-mocha: #736052;
+  --color-brown: #3e3229;
+  --color-espresso: #faf4ec;
+
+  --color-footer-bg: #3e3229;
+  --color-footer-text: #faf4ec;
+  --color-footer-accent: #d8c2aa;
+  --color-input-bg: rgba(42, 34, 29, 0.04);
+  --color-input-bg-hover: rgba(42, 34, 29, 0.08);
+  --color-accent-contrast: #faf4ec;
+}
+
+/* Garden (Ivory & Sage) — Light (native) & Forest-Noir Dark */
+:root[data-theme="ivory"],
+:root[data-theme="ivory"][data-mode="light"] {
+  --g-bg: #f6f2ea;
+  --g-surface: #fbf9f4;
+  --g-alt: #efe9dd;
+  --g-card-photo: #fffdf9;
+  --g-ink: #273028;
+  --g-ink-soft: #3d493f;
+  --g-sub: #5a675c;
+  --g-muted: #6f7c70;
+  --g-accent: #5c7056;
+  --g-accent-hover: #495a44;
+  --g-accent-ink: #f6f2ea;
+  --g-seal-bg: #f2ede4;
+  --g-seal-card: #faf7f1;
+}
+
+:root[data-theme="ivory"][data-mode="dark"] {
+  --color-cream: #eef0ea;
+  --color-blush: #1c261f;
+  --color-sand: #c8d2c3;
+  --color-taupe: #94ab8c;
+  --color-mocha: #9ba898;
+  --color-brown: #0e1410;
+  --color-espresso: #131a15;
+
+  --color-footer-bg: #0c120e;
+  --color-footer-text: #eef0ea;
+  --color-footer-accent: #94ab8c;
+  --color-input-bg: rgba(255, 255, 255, 0.05);
+  --color-input-bg-hover: rgba(255, 255, 255, 0.1);
+  --color-accent-contrast: #131a15;
+
+  --g-bg: #131a15;
+  --g-surface: #1c261f;
+  --g-alt: #18211b;
+  --g-card-photo: #1e2821;
+  --g-ink: #eef0ea;
+  --g-ink-soft: #d5dcd1;
+  --g-sub: #bcc7b7;
+  --g-muted: #9ba898;
+  --g-accent: #94ab8c;
+  --g-accent-hover: #abc0a3;
+  --g-accent-ink: #131a15;
+  --g-seal-bg: #111813;
+  --g-seal-card: #1a241d;
+}
+
+/* Editorial (Burgundy & Cream) — Light (native) & Velvet Wine Dark */
+:root[data-theme="editorial"],
+:root[data-theme="editorial"][data-mode="light"] {
+  --ed-bg: #fbf7f4;
+  --ed-surface: #fffcfa;
+  --ed-alt: #efe6e1;
+  --ed-frame: #ece3de;
+  --ed-ink: #26181c;
+  --ed-sub: #5a3c44;
+  --ed-muted: #825f68;
+  --ed-accent: #732236;
+  --ed-accent-hover: #581828;
+  --ed-accent-ink: #fbf7f4;
+  --ed-border: rgba(38, 24, 28, 0.15);
+  --ed-border-strong: rgba(38, 24, 28, 0.25);
+}
+
+:root[data-theme="editorial"][data-mode="dark"] {
+  --color-cream: #f7eee8;
+  --color-blush: #26191d;
+  --color-sand: #d8c2ba;
+  --color-taupe: #d46d86;
+  --color-mocha: #b5999f;
+  --color-brown: #120b0d;
+  --color-espresso: #1a1114;
+
+  --color-footer-bg: #120b0d;
+  --color-footer-text: #f7eee8;
+  --color-footer-accent: #d46d86;
+  --color-input-bg: rgba(255, 255, 255, 0.05);
+  --color-input-bg-hover: rgba(255, 255, 255, 0.1);
+  --color-accent-contrast: #1a1114;
+
+  --ed-bg: #1a1114;
+  --ed-surface: #25181c;
+  --ed-alt: #2e1f24;
+  --ed-frame: #2c1d22;
+  --ed-ink: #f7eee8;
+  --ed-sub: #e0ccc5;
+  --ed-muted: #b5999f;
+  --ed-accent: #d46d86;
+  --ed-accent-hover: #e2869c;
+  --ed-accent-ink: #1a1114;
+  --ed-border: rgba(247, 238, 232, 0.14);
+  --ed-border-strong: rgba(247, 238, 232, 0.28);
+}
+
+/* Heritage (Royal Emerald & Gold) — Dark (native) & Imperial Ivory Light */
+:root[data-theme="emerald"],
+:root[data-theme="emerald"][data-mode="dark"] {
+  --h-bg: #0f2620;
+  --h-surface: #081612;
+  --h-card: rgba(8, 22, 18, 0.7);
+  --h-ink: #f8f2e4;
+  --h-sand: #e3d6b8;
+  --h-gold: #d4af37;
+  --h-gold-ink: #0f2620;
+  --h-curtain-mid: #133229;
+}
+
+:root[data-theme="emerald"][data-mode="light"] {
+  --color-cream: #132e26;
+  --color-blush: #e7dfd0;
+  --color-sand: #355248;
+  --color-taupe: #9a771c;
+  --color-mocha: #5f6c66;
+  --color-brown: #12332a;
+  --color-espresso: #f6f2e8;
+
+  --color-footer-bg: #12332a;
+  --color-footer-text: #f6f2e8;
+  --color-footer-accent: #d4af37;
+  --color-input-bg: rgba(19, 46, 38, 0.04);
+  --color-input-bg-hover: rgba(19, 46, 38, 0.08);
+  --color-accent-contrast: #f6f2e8;
+
+  --h-bg: #f6f2e8;
+  --h-surface: #ebe4d3;
+  --h-card: rgba(255, 252, 244, 0.9);
+  --h-ink: #132e26;
+  --h-sand: #355248;
+  --h-gold: #9a771c;
+  --h-gold-ink: #f6f2e8;
+  --h-curtain-mid: #f0ead9;
+}
+
+/* Save the Date (Midnight Navy & Champagne) — Dark (native) & Pearl Navy Light */
+:root[data-theme="midnight"],
+:root[data-theme="midnight"][data-mode="dark"] {
+  --s-bg: #0e1726;
+  --s-surface: #142035;
+  --s-ink: #f5f2eb;
+  --s-accent: #d8c3a5;
+  --s-accent-hover: #e8d8c2;
+  --s-accent-ink: #0e1726;
+  --s-soft: #d8cfc0;
+  --s-muted: #8e9aaf;
+  --s-hero-tint: rgba(14, 23, 38, 0.65);
+}
+
+:root[data-theme="midnight"][data-mode="light"] {
+  --color-cream: #152238;
+  --color-blush: #e7e4dc;
+  --color-sand: #3e4e68;
+  --color-taupe: #7d623e;
+  --color-mocha: #5c6b82;
+  --color-brown: #152238;
+  --color-espresso: #f4f2ec;
+
+  --color-footer-bg: #152238;
+  --color-footer-text: #f4f2ec;
+  --color-footer-accent: #d8c3a5;
+  --color-input-bg: rgba(21, 34, 56, 0.04);
+  --color-input-bg-hover: rgba(21, 34, 56, 0.08);
+  --color-accent-contrast: #f4f2ec;
+
+  --s-bg: #f4f2ec;
+  --s-surface: #fcfbf8;
+  --s-ink: #152238;
+  --s-accent: #7d623e;
+  --s-accent-hover: #654e2f;
+  --s-accent-ink: #fcfbf8;
+  --s-soft: #31415a;
+  --s-muted: #5c6b82;
+  --s-hero-tint: rgba(14, 23, 38, 0.56);
+}
+
+/* Cultural Modern Templates — Sync Global Shell (DemoSwitcher/MusicPlayer/Floating Toggle) */
+:root[data-theme="tilet"][data-mode="dark"] {
+  --color-cream: #f3ece0;
+  --color-sand: #d8cbb8;
+  --color-taupe: #dfaf47;
+  --color-mocha: #a99b89;
+  --color-espresso: #14110f;
+  --color-accent-contrast: #14110f;
+}
+
+:root[data-theme="meskel"][data-mode="dark"] {
+  --color-cream: #f6ede1;
+  --color-sand: #dbcab5;
+  --color-taupe: #f0be4a;
+  --color-mocha: #ad9a86;
+  --color-espresso: #19120e;
+  --color-accent-contrast: #19120e;
+}
+
+:root[data-theme="jebena"][data-mode="dark"] {
+  --color-cream: #f2e8da;
+  --color-sand: #d5c3ac;
+  --color-taupe: #e0b454;
+  --color-mocha: #a89681;
+  --color-espresso: #15100c;
+  --color-accent-contrast: #15100c;
+}
+/* #endregion */
+
+/* #region Cultural Modern Themes (Tibeb, Meskel Bento, Jebena Studio) */
+:root[data-theme="tilet"] {
+  --font-serif: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #1f1b18;
+  --color-sand: #5c4f44;
+  --color-taupe: #8f2d27;
+  --color-mocha: #766659;
+  --color-espresso: #f8f4ec;
+  --color-footer-bg: #1c1614;
+  --color-footer-text: #f3ece0;
+  --color-footer-accent: #dfaf47;
+  --color-input-bg: rgba(31, 27, 24, 0.05);
+}
+
+:root[data-theme="meskel"] {
+  --font-serif: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #2c2119;
+  --color-sand: #6a5343;
+  --color-taupe: #b85036;
+  --color-mocha: #7f6655;
+  --color-espresso: #fbf6ee;
+  --color-footer-bg: #261b14;
+  --color-footer-text: #fbf6ee;
+  --color-footer-accent: #f0be4a;
+  --color-input-bg: rgba(44, 33, 25, 0.05);
+}
+
+:root[data-theme="jebena"] {
+  --font-serif: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #261e18;
+  --color-sand: #69594b;
+  --color-taupe: #7a4929;
+  --color-mocha: #786757;
+  --color-espresso: #f6f0e6;
+  --color-footer-bg: #1f1712;
+  --color-footer-text: #f6f0e6;
+  --color-footer-accent: #d4a64a;
+  --color-input-bg: rgba(38, 30, 24, 0.05);
+}
+
+.cultural-theme-tilet[data-mode="light"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #f8f4ec;
+  --c-surface: #fffdf8;
+  --c-surface-alt: #f1e9db;
+  --c-ink: #1f1b18;
+  --c-border: rgba(31, 27, 24, 0.14);
+  --c-input: #ffffff;
+  --c-accent: #8f2d27;
+  --c-accent-ink: #f8f4ec;
+  --c-gold: #b07f1a;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-tilet[data-mode="dark"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #14110f;
+  --c-surface: #1e1915;
+  --c-surface-alt: #28211b;
+  --c-ink: #f3ece0;
+  --c-border: rgba(223, 175, 71, 0.22);
+  --c-input: #171310;
+  --c-accent: #c9564c;
+  --c-accent-ink: #14110f;
+  --c-gold: #dfaf47;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-meskel[data-mode="light"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #fbf6ee;
+  --c-surface: #fffcf7;
+  --c-surface-alt: #f3e8d6;
+  --c-ink: #2c2119;
+  --c-border: rgba(44, 33, 25, 0.12);
+  --c-input: #ffffff;
+  --c-accent: #b85036;
+  --c-accent-ink: #fbf6ee;
+  --c-gold: #c98c12;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-meskel[data-mode="dark"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #19120e;
+  --c-surface: #251b15;
+  --c-surface-alt: #31231b;
+  --c-ink: #f6ede1;
+  --c-border: rgba(240, 190, 74, 0.22);
+  --c-input: #1d1510;
+  --c-accent: #df7b5b;
+  --c-accent-ink: #19120e;
+  --c-gold: #f0be4a;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-jebena[data-mode="light"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #f6f0e6;
+  --c-surface: #fffdf9;
+  --c-surface-alt: #ede3d3;
+  --c-ink: #261e18;
+  --c-border: rgba(38, 30, 24, 0.14);
+  --c-input: #ffffff;
+  --c-accent: #6e4124;
+  --c-accent-ink: #f6f0e6;
+  --c-gold: #b88928;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-jebena[data-mode="dark"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #15100c;
+  --c-surface: #211913;
+  --c-surface-alt: #2b2119;
+  --c-ink: #f2e8da;
+  --c-border: rgba(212, 166, 74, 0.24);
+  --c-input: #19130e;
+  --c-accent: #c98657;
+  --c-accent-ink: #15100c;
+  --c-gold: #e0b454;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+/* #endregion */

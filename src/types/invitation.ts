@@ -1,6 +1,6 @@
-export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight';
-export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate';
-export type OpeningStyle = 'envelope' | 'wax-seal' | 'curtain' | 'none';
+export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight' | 'tilet' | 'meskel' | 'jebena';
+export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate' | 'tilet' | 'meskel' | 'jebena';
+export type OpeningStyle = 'envelope' | 'wax-seal' | 'curtain' | 'tibeb-gate' | 'none';
 export type AmbientMood = 'romantic' | 'botanical' | 'regal';
 
 export interface ThemeEnvelopeAssets {
@@ -125,6 +125,10 @@ export interface FeatureFlags {
   calendar?: boolean;
   guestbook: boolean;
   guestbookPhotos?: boolean;
+  localization?: boolean;
+  themeToggle?: boolean;
+  dualCalendar?: boolean;
+  packageBuilder?: boolean;
   showDemoSwitcher: boolean;
 }
 

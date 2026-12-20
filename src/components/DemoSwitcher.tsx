@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FaLayerGroup, FaRedo, FaLink, FaCheck, FaTimes } from 'react-icons/fa';
 import { DEMO_TEMPLATES } from '../config/templates';
+import { useLocale } from '../context/useLocale';
+import { localizeInvitationConfig } from '../config/locales/invitationTranslations';
+import { UI_COPY, pickText } from '../config/locales/uiCopy';
 import type { TemplateId } from '../types/invitation';
 
 interface DemoSwitcherProps {
@@ -17,8 +20,12 @@ export default function DemoSwitcher({
   onReplayOpening,
   hasOpening,
 }: DemoSwitcherProps) {
+  const { locale } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const localizedTemplates = DEMO_TEMPLATES.map((tpl) =>
+    localizeInvitationConfig(tpl, locale)
+  );
 
   const handleCopyLink = async () => {
     const url = new URL(window.location.href);
@@ -46,7 +53,7 @@ export default function DemoSwitcher({
           >
             <div className="flex items-center justify-between mb-3">
               <span className="font-sans text-[10px] tracking-[0.22em] uppercase text-sand/85 font-semibold">
-                Template Showcase ({DEMO_TEMPLATES.length})
+                {pickText(UI_COPY.demoSwitcher.heading, locale)} ({localizedTemplates.length})
               </span>
               <button
                 type="button"
@@ -58,8 +65,8 @@ export default function DemoSwitcher({
               </button>
             </div>
 
-            <div className="flex flex-col gap-2 mb-3">
-              {DEMO_TEMPLATES.map((tpl) => {
+            <div className="flex flex-col gap-2 mb-3 max-h-[58vh] overflow-y-auto pr-1">
+              {localizedTemplates.map((tpl) => {
                 const isSelected = tpl.id === activeTemplate;
                 return (
                   <button
@@ -102,7 +109,7 @@ export default function DemoSwitcher({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-taupe/30 bg-input-bg hover:bg-taupe/20 px-2.5 py-2 font-sans text-[10px] uppercase tracking-wider text-cream transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <FaRedo className="text-[10px]" />
-                <span>Replay Intro</span>
+                <span>{pickText(UI_COPY.demoSwitcher.replayIntro, locale)}</span>
               </button>
 
               <button
@@ -111,7 +118,7 @@ export default function DemoSwitcher({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-taupe/30 bg-input-bg hover:bg-taupe/20 px-2.5 py-2 font-sans text-[10px] uppercase tracking-wider text-cream transition-colors cursor-pointer"
               >
                 {copied ? <FaCheck className="text-[10px] text-taupe" /> : <FaLink className="text-[10px]" />}
-                <span>{copied ? 'Copied' : 'Copy Link'}</span>
+                <span>{copied ? pickText(UI_COPY.demoSwitcher.copied, locale) : pickText(UI_COPY.demoSwitcher.copyLink, locale)}</span>
               </button>
             </div>
           </motion.div>
@@ -126,7 +133,7 @@ export default function DemoSwitcher({
       >
         <FaLayerGroup className="text-xs text-taupe" />
         <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-sand/95 font-medium">
-          Templates
+          {pickText(UI_COPY.demoSwitcher.button, locale)}
         </span>
       </button>
     </div>

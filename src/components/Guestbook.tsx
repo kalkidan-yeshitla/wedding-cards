@@ -3,6 +3,8 @@ import { useState, useRef } from 'react';
 import type { FormEvent, ChangeEvent, DragEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FaFeatherAlt, FaHeart, FaCheck, FaCamera, FaTimes, FaImage } from 'react-icons/fa';
+import { useLocale } from '../context/useLocale';
+import { UI_COPY, pickText } from '../config/locales/uiCopy';
 
 interface GuestbookProps {
   heading?: string;
@@ -75,6 +77,7 @@ export default function Guestbook({
   apiEndpoint = '/api/guestbook',
   allowPhotos = true,
 }: GuestbookProps) {
+  const { locale } = useLocale();
   const [name, setName] = useState('');
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
@@ -89,7 +92,7 @@ export default function Guestbook({
   const handlePhotoSelect = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setErrorMessage('Please select a valid image file (JPG, PNG, WEBP, etc.)');
+      setErrorMessage(pickText(UI_COPY.guestbook.invalidImage, locale));
       return;
     }
     setErrorMessage(null);
@@ -292,7 +295,7 @@ export default function Guestbook({
           {heading}
         </h2>
         <p className="font-sans text-xs tracking-[0.25em] uppercase text-sand/85 mb-14">
-          {subtitle || `Leave your warm wishes & moments for ${coupleLabel}`}
+          {subtitle || `${pickText(UI_COPY.guestbook.deliveredFallback, locale)} ${coupleLabel}`}
         </p>
 
         {/* Stationery Writing Card */}
@@ -304,11 +307,11 @@ export default function Guestbook({
             <div className="flex items-center gap-2.5 text-taupe">
               <FaFeatherAlt className="text-taupe text-sm" />
               <span className="font-sans text-xs tracking-widest uppercase text-sand/90 font-medium">
-                Pen a Message &amp; Share a Moment
+                {pickText(UI_COPY.guestbook.penHeader, locale)}
               </span>
             </div>
             <span className="text-[11px] font-sans tracking-wider uppercase text-mocha hidden sm:inline-block">
-              {deliveryLabel || `Delivered directly to ${coupleLabel}`}
+              {deliveryLabel || `${pickText(UI_COPY.guestbook.deliveredFallback, locale)} ${coupleLabel}`}
             </span>
           </div>
 
@@ -316,12 +319,12 @@ export default function Guestbook({
             {/* Guest Name */}
             <div>
               <label htmlFor="guestName" className="block font-sans text-xs uppercase tracking-widest text-sand/80 mb-2">
-                Your Name <span className="text-taupe">*</span>
+                {pickText(UI_COPY.guestbook.yourName, locale)} <span className="text-taupe">*</span>
               </label>
               <input
                 id="guestName"
                 type="text"
-                placeholder="e.g. Aunt Sarah, David & Mary..."
+                placeholder={pickText(UI_COPY.guestbook.namePlaceholder, locale)}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full bg-input-bg border border-taupe/30 rounded-xl px-4 py-3 text-cream placeholder:text-mocha/70 font-serif text-lg focus:outline-none focus:border-taupe focus:ring-1 focus:ring-taupe/40 transition-all duration-300"
@@ -334,9 +337,9 @@ export default function Guestbook({
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label htmlFor="guestMessage" className="block font-sans text-xs uppercase tracking-widest text-sand/80">
-                  Your Blessing or Note{' '}
+                  {pickText(UI_COPY.guestbook.blessingLabel, locale)}{' '}
                   {photo ? (
-                    <span className="text-mocha font-normal lowercase">(optional)</span>
+                    <span className="text-mocha font-normal lowercase">{pickText(UI_COPY.guestbook.optional, locale)}</span>
                   ) : (
                     <span className="text-taupe">*</span>
                   )}
@@ -346,8 +349,8 @@ export default function Guestbook({
                 id="guestMessage"
                 placeholder={
                   photo
-                    ? 'Add an optional note with your photo...'
-                    : 'Share your love, memories, or prayers for our new beginning...'
+                    ? pickText(UI_COPY.guestbook.messageWithPhotoPlaceholder, locale)
+                    : pickText(UI_COPY.guestbook.messagePlaceholder, locale)
                 }
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -361,7 +364,7 @@ export default function Guestbook({
             {quickWishes.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <span className="text-[11px] font-sans uppercase tracking-widest text-mocha mr-1">
-                  Quick wishes:
+                  {pickText(UI_COPY.guestbook.quickWishes, locale)}
                 </span>
                 {quickWishes.map((wish, i) => (
                   <button
@@ -381,8 +384,8 @@ export default function Guestbook({
             {allowPhotos && (
             <div className="pt-2">
               <label className="block font-sans text-xs uppercase tracking-widest text-sand/80 mb-2">
-                Attach a Photo for the Couple{' '}
-                <span className="text-mocha font-normal lowercase">(optional)</span>
+                {pickText(UI_COPY.guestbook.attachPhoto, locale)}{' '}
+                <span className="text-mocha font-normal lowercase">{pickText(UI_COPY.guestbook.optional, locale)}</span>
               </label>
 
               <input
@@ -414,12 +417,12 @@ export default function Guestbook({
                     <div>
                       <p className="font-serif text-sm text-cream/90">
                         <span className="text-taupe underline decoration-taupe/50 underline-offset-4">
-                          Click to snap or upload
+                          {pickText(UI_COPY.guestbook.clickToUpload, locale)}
                         </span>{' '}
-                        a photo
+                        {pickText(UI_COPY.guestbook.aPhoto, locale)}
                       </p>
                       <p className="text-[11px] font-sans tracking-wider text-mocha mt-1 uppercase">
-                        Selfies, venue snapshots &amp; candid wedding moments (JPG, PNG, HEIC)
+                        {pickText(UI_COPY.guestbook.uploadHint, locale)}
                       </p>
                     </div>
                   </div>
@@ -441,7 +444,7 @@ export default function Guestbook({
                     <div className="flex items-center gap-2 text-taupe text-xs mb-0.5">
                       <FaImage />
                       <span className="font-sans uppercase tracking-wider text-[11px] font-semibold">
-                        Photo Attached
+                        {pickText(UI_COPY.guestbook.photoAttached, locale)}
                       </span>
                     </div>
                     <p className="text-sm font-sans text-cream truncate">{photo?.name}</p>
@@ -454,7 +457,7 @@ export default function Guestbook({
                     onClick={removePhoto}
                     disabled={isSending}
                     className="p-2 text-sand/70 hover:text-rose-500 hover:bg-input-bg rounded-full transition-colors cursor-pointer"
-                    title="Remove photo"
+                    title={pickText(UI_COPY.guestbook.removePhoto, locale)}
                   >
                     <FaTimes className="text-sm" />
                   </button>
@@ -477,11 +480,11 @@ export default function Guestbook({
                 <span>
                   {isSending
                     ? photo
-                      ? 'Uploading Photo...'
-                      : 'Sending...'
+                      ? pickText(UI_COPY.guestbook.uploadingPhoto, locale)
+                      : pickText(UI_COPY.guestbook.sending, locale)
                     : photo
-                      ? 'Send Wish & Photo'
-                      : 'Sign Guestbook'}
+                      ? pickText(UI_COPY.guestbook.sendWishPhoto, locale)
+                      : pickText(UI_COPY.guestbook.signGuestbook, locale)}
                 </span>
                 <FaHeart
                   className={`text-xs text-taupe group-hover:text-accent-contrast transition-colors ${
@@ -500,7 +503,9 @@ export default function Guestbook({
                   >
                     <FaCheck className="text-taupe text-xs" />
                     <span>
-                      Thank you! Your wish {photo ? 'and photo have' : 'has'} been sent to the couple.
+                      {photo
+                        ? pickText(UI_COPY.guestbook.thankYouWishPhoto, locale)
+                        : pickText(UI_COPY.guestbook.thankYouWish, locale)}
                     </span>
                   </motion.div>
                 )}

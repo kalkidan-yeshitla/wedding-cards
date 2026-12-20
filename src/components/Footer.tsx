@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import { FaHeart } from 'react-icons/fa';
+import { useLocale } from '../context/useLocale';
+import { UI_COPY, pickText } from '../config/locales/uiCopy';
 
 interface FooterProps {
   message?: string;
@@ -14,6 +16,7 @@ const Footer = ({
   brandName,
   brandUrl,
 }: FooterProps) => {
+  const { locale } = useLocale();
   return (
     <footer className="py-16 px-8 bg-footer-bg text-footer-text text-center">
       <p className="text-2xl italic mb-4">{message}</p>
@@ -27,7 +30,7 @@ const Footer = ({
       </p>
       {brandName && (
         <p className="font-sans text-[11px] tracking-[0.2em] uppercase text-footer-text/60 mt-4">
-          Crafted by{' '}
+          {pickText(UI_COPY.footer.craftedBy, locale)}{' '}
           {brandUrl ? (
             <a
               href={brandUrl}

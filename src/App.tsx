@@ -2,18 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import Envelope from './components/Envelope';
 import WaxSealReveal from './components/WaxSealReveal';
 import CurtainReveal from './components/CurtainReveal';
+import TibebGateReveal from './components/TibebGateReveal';
 import MusicPlayer from './components/MusicPlayer';
 import DemoSwitcher from './components/DemoSwitcher';
+import FloatingLocaleToggle from './components/FloatingLocaleToggle';
 import ClassicTemplate from './templates/ClassicTemplate';
 import GardenTemplate from './templates/GardenTemplate';
 import EditorialTemplate from './templates/EditorialTemplate';
 import HeritageTemplate from './templates/HeritageTemplate';
 import SaveTheDateTemplate from './templates/SaveTheDateTemplate';
+import TiletTemplate from './templates/TiletTemplate';
+import MeskelBentoTemplate from './templates/MeskelBentoTemplate';
+import JebenaEssentialTemplate from './templates/JebenaEssentialTemplate';
 import { elaKalInvitation } from './config/clients/ela-kal';
 import { TEMPLATE_MAP, isTemplateId } from './config/templates';
 import { THEMES, isThemeId } from './config/themes';
+import LocaleProvider from './context/LocaleContext';
+import { useLocale } from './context/useLocale';
+import ColorModeProvider from './context/ColorModeContext';
+import { useColorMode } from './context/useColorMode';
+import { localizeInvitationConfig } from './config/locales/invitationTranslations';
 import { ambientPlayer } from './utils/ambientAudio';
-import type { InvitationConfig, TemplateId, ThemeId } from './types/invitation';
+import type { InvitationConfig, TemplateId, ThemeConfig, ThemeId } from './types/invitation';
+
+const DARK_MAP_FILTER =
+  'invert(92%) hue-rotate(180deg) contrast(106%) sepia(24%) brightness(86%)';
+const LIGHT_MAP_FILTER = 'saturate(0.85) contrast(104%) brightness(101%)';
+
+function adaptThemeForMode(base: ThemeConfig, isDark: boolean): ThemeConfig {
+  if (isDark === !base.isLight) return base;
+  return {
+    ...base,
+    isLight: !isDark,
+    mapFilter: isDark ? DARK_MAP_FILTER : LIGHT_MAP_FILTER,
+  };
+}
 
 function getInitialTemplate(): TemplateId {
   const params = new URLSearchParams(window.location.search);
@@ -35,13 +58,20 @@ function shouldShowDemoSwitcher(config: InvitationConfig): boolean {
   return config.features.showDemoSwitcher;
 }
 
-export default function App() {
+function AppContent() {
+  const { locale } = useLocale();
+  const { mode } = useColorMode();
   const realClientMode = isRealElaKalClient();
   const [templateId, setTemplateId] = useState<TemplateId>(getInitialTemplate);
 
-  const config: InvitationConfig = realClientMode
+  const rawConfig: InvitationConfig = realClientMode
     ? elaKalInvitation
     : TEMPLATE_MAP[templateId];
+  const config: InvitationConfig = localizeInvitationConfig(
+    rawConfig,
+    locale,
+    realClientMode
+  );
 
   const [overrideTheme, setOverrideTheme] = useState<ThemeId | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -50,7 +80,7 @@ export default function App() {
   });
 
   const activeThemeId: ThemeId = overrideTheme ?? config.defaultTheme;
-  const theme = THEMES[activeThemeId];
+  const theme = adaptThemeForMode(THEMES[activeThemeId], mode === 'dark');
 
   const hasOpening =
     config.features.envelope && config.openingStyle !== 'none';
@@ -62,6 +92,9 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const showDemoSwitcher = shouldShowDemoSwitcher(config);
+  const hasInlineLocaleHeader =
+    config.id === 'tilet' || config.id === 'meskel' || config.id === 'jebena';
+  const showFloatingLocale = !hasInlineLocaleHeader || !isIntroOpen;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeThemeId);
@@ -196,6 +229,17 @@ export default function App() {
               onStartPlay={startMusic}
             />
           )}
+          {config.openingStyle === 'tibeb-gate' && (
+            <TibebGateReveal
+              key={`tibeb-${introKey}-${templateId}`}
+              coupleLabel={config.coupleLabel}
+              monogram={config.monogram}
+              greeting={config.envelope.greeting}
+              hint={config.envelope.hint}
+              onOpen={() => setIsIntroOpen(true)}
+              onStartPlay={startMusic}
+            />
+          )}
           {(!config.openingStyle || config.openingStyle === 'envelope') && (
             <Envelope
               key={`env-${introKey}-${templateId}`}
@@ -217,6 +261,9 @@ export default function App() {
         />
       )}
 
+      {/* Global Language Switcher (shown on opening gates and templates without header toggle) */}
+      {showFloatingLocale && <FloatingLocaleToggle />}
+
       {/* Business Showcase Template Switcher */}
       {showDemoSwitcher && (
         <DemoSwitcher
@@ -236,9 +283,22 @@ export default function App() {
         <HeritageTemplate config={config} theme={theme} />
       )}
       {config.id === 'savethedate' && <SaveTheDateTemplate config={config} />}
+      {config.id === 'tilet' && <TiletTemplate config={config} />}
+      {config.id === 'meskel' && <MeskelBentoTemplate config={config} />}
+      {config.id === 'jebena' && <JebenaEssentialTemplate config={config} />}
       {(!config.id || config.id === 'classic') && (
         <ClassicTemplate config={config} theme={theme} />
       )}
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <ColorModeProvider>
+      <LocaleProvider>
+        <AppContent />
+      </LocaleProvider>
+    </ColorModeProvider>
   );
 }
