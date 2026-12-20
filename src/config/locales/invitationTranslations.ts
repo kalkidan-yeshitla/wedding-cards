@@ -466,6 +466,95 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
       brandName: 'የግብዣ ስቱዲዮዎ',
     },
   },
+  axum: {
+    templateName: 'አክሱም ሳንድስቶን ሬይል',
+    packageLabel: 'ሥነ-ሕንጻ',
+    templateSummary: 'ቋሚ የግራ ምስል ፓነል፣ የሚንሸራተት ጆርናል፣ የአክሱም ሐውልት ቅርጽ፣ EN/አማ እና ብርሃን/ጨለማ።',
+    meta: { title: 'መቅደስ እና አቤል — አክሱም ሳንድስቶን ሬይል' },
+    coupleLabel: 'መቅደስ እና አቤል',
+    hero: {
+      eyebrow: 'ሥነ-ሕንጻዊ እትም',
+      heading: 'መቅደስ እና አቤል',
+      signature: 'መቅደስ እና አቤል',
+      message: 'በቅርስ ላይ የተመሠረተ፣ በዘመናዊ ሚዛን የተዘጋጀ።',
+    },
+    countdown: { eventReminder: 'ኅዳር 4፣ 2020 ዓ.ም. • Nov 14, 2027' },
+    eventsSection: {
+      map: {
+        venueName: 'አክሱማይት ስቶን ሆል',
+        address: 'ቦሌ፣ አዲስ አበባ',
+      },
+    },
+    footer: {
+      message: 'ይህን ልዩ ቀን ከእናንተ ጋር በመጋራታችን ክብር ይሰማናል።',
+      tagline: 'አክሱም ሳንድስቶን ሬይል ቴምፕሌት',
+      brandName: 'የግብዣ ስቱዲዮዎ',
+    },
+  },
+  zema: {
+    templateName: 'ዜማ ኢንዲጎ ካርድ ዴክ',
+    packageLabel: 'ምዕራፋዊ ዴክ',
+    templateSummary: 'በታብ የሚቀያየር የካርድ ዴክ፣ የዜማ መስመሮች፣ EN/አማ፣ ብርሃን/ጨለማ እና RSVP።',
+    meta: { title: 'ጽዮን እና ዳዊት — ዜማ ካርድ ዴክ' },
+    coupleLabel: 'ጽዮን እና ዳዊት',
+    hero: {
+      eyebrow: 'ምዕራፋዊ ካርድ ዴክ',
+      heading: 'ጽዮን እና ዳዊት',
+      signature: 'ጽዮን እና ዳዊት',
+      message: 'የሰርጋችንን እያንዳንዱን ምዕራፍ እንደ ዘመናዊ መጽሐፍ በቀላሉ ይገልብጡ።',
+    },
+    countdown: { eventReminder: 'ጥቅምት 12፣ 2020 ዓ.ም. • Oct 23, 2027' },
+    eventsSection: {
+      map: {
+        venueName: 'ሃርመኒ ኮንሰርት ሆል',
+        address: 'ኦልድ ኤርፖርት፣ አዲስ አበባ',
+      },
+    },
+    gallery: {
+      items: [
+        { date: 'ምዕራፍ 1', caption: 'ወርቃማ ከሰዓት' },
+        { date: 'ምዕራፍ 2', caption: 'ለስላሳ ሻማ ብርሃን' },
+        { date: 'ምዕራፍ 3', caption: 'ጸጥ ያለ ቃል ኪዳን' },
+      ],
+    },
+    footer: {
+      message: 'እያንዳንዱ የጋራ ወቅትዎ እንደ ጣፋጭ ዜማ ይሁን።',
+      tagline: 'ዜማ ኢንዲጎ ካርድ ዴክ ቴምፕሌት',
+      brandName: 'የግብዣ ስቱዲዮዎ',
+    },
+  },
+  lalibela: {
+    templateName: 'ላሊበላ አደባባይ ብሮድሺት',
+    packageLabel: 'ዘመናዊ ቅርስ',
+    templateSummary: 'ባለ ሦስት አርክ ኮላጅ ሽፋን፣ ባለ 2 ዓምድ ብሮድሺት ግሪድ፣ EN/አማ እና ብርሃን/ጨለማ።',
+    meta: { title: 'ቅድስት እና ያሬድ — ላሊበላ አደባባይ' },
+    coupleLabel: 'ቅድስት እና ያሬድ',
+    hero: {
+      eyebrow: 'የሰርግ ብሮድሺት እትም',
+      heading: 'ቅድስት እና ያሬድ',
+      signature: 'ቅድስት እና ያሬድ',
+      message: 'የተቀደሰ ቃል ኪዳን፣ የድንጋይ ቅርስ ውበት እና የቤተሰብ ደስታ በዓል።',
+    },
+    countdown: { eventReminder: 'ታኅሣሥ 29፣ 2020 ዓ.ም. • Jan 8, 2028' },
+    eventsSection: {
+      map: {
+        venueName: 'ኮርትያርድ ቴራኮታ ሆል',
+        address: 'ካዛንቺስ፣ አዲስ አበባ',
+      },
+    },
+    gallery: {
+      items: [
+        { date: 'ምስል 1', caption: 'የጠዋት ብርሃን' },
+        { date: 'ምስል 2', caption: 'ሙሽሮቹ' },
+        { date: 'ምስል 3', caption: 'የምሽት ድምቀት' },
+      ],
+    },
+    footer: {
+      message: 'ከቤተሰቦቻችን በፍቅር እና በዘላለማዊ ምርቃት።',
+      tagline: 'ላሊበላ አደባባይ ብሮድሺት ቴምፕሌት',
+      brandName: 'የግብዣ ስቱዲዮዎ',
+    },
+  },
 };
 
 const AM_ELA_KAL_OVERRIDE: DeepPartial<InvitationConfig> = {

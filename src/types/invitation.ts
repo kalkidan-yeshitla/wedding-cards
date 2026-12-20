@@ -1,5 +1,5 @@
-export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight' | 'tilet' | 'meskel' | 'jebena';
-export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate' | 'tilet' | 'meskel' | 'jebena';
+export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
+export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
 export type OpeningStyle = 'envelope' | 'wax-seal' | 'curtain' | 'tibeb-gate' | 'none';
 export type AmbientMood = 'romantic' | 'botanical' | 'regal';
 

@@ -249,6 +249,58 @@ export function JebenaIcon({ className = '' }: MotifProps) {
     </svg>
   );
 }
+
+/**
+ * Minimal architectural silhouette inspired by the carved Axum stele motifs.
+ */
+export function AxumSteleMotif({ className = '' }: MotifProps) {
+  return (
+    <svg viewBox="0 0 64 120" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M22 114 L24 18 C24 10, 40 10, 40 18 L42 114 Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        fill="currentColor"
+        fillOpacity="0.08"
+      />
+      {[28, 42, 56, 70, 84, 98].map((y) => (
+        <g key={y}>
+          <rect
+            x="27"
+            y={y}
+            width="10"
+            height="8"
+            stroke="currentColor"
+            strokeWidth="1"
+            opacity="0.7"
+          />
+          <line x1="23" y1={y + 11} x2="41" y2={y + 11} stroke="currentColor" strokeWidth="0.9" opacity="0.45" />
+        </g>
+      ))}
+      <circle cx="32" cy="18" r="2.2" fill="currentColor" opacity="0.8" />
+    </svg>
+  );
+}
+
+/**
+ * Delicate horizontal harmonic string divider inspired by Begena & Krar cadence lines.
+ */
+export function ZemaCadenceLines({ className = '' }: MotifProps) {
+  return (
+    <svg viewBox="0 0 280 28" fill="none" className={className} aria-hidden="true">
+      {[8, 14, 20].map((y, idx) => (
+        <path
+          key={y}
+          d={`M6 ${y} Q 70 ${y + (idx - 1) * 5}, 140 ${y} T 274 ${y}`}
+          stroke="currentColor"
+          strokeWidth={idx === 1 ? '1.2' : '0.8'}
+          opacity={idx === 1 ? '0.8' : '0.45'}
+        />
+      ))}
+      <circle cx="140" cy="14" r="3" fill="currentColor" />
+    </svg>
+  );
+}
 // #endregion
 
 // #region Deterministic Decorative QR Preview (Zero Math.random / Zero Regex)

@@ -14,6 +14,9 @@ import SaveTheDateTemplate from './templates/SaveTheDateTemplate';
 import TiletTemplate from './templates/TiletTemplate';
 import MeskelBentoTemplate from './templates/MeskelBentoTemplate';
 import JebenaEssentialTemplate from './templates/JebenaEssentialTemplate';
+import AxumRailTemplate from './templates/AxumRailTemplate';
+import ZemaDeckTemplate from './templates/ZemaDeckTemplate';
+import LalibelaBroadsheetTemplate from './templates/LalibelaBroadsheetTemplate';
 import { elaKalInvitation } from './config/clients/ela-kal';
 import { TEMPLATE_MAP, isTemplateId } from './config/templates';
 import { THEMES, isThemeId } from './config/themes';
@@ -49,6 +52,15 @@ function isRealElaKalClient(): boolean {
   const params = new URLSearchParams(window.location.search);
   return params.get('client') === 'ela-kal';
 }
+
+const INLINE_CONTROL_TEMPLATES = new Set<TemplateId>([
+  'tilet',
+  'meskel',
+  'jebena',
+  'axum',
+  'zema',
+  'lalibela',
+]);
 
 function shouldShowDemoSwitcher(config: InvitationConfig): boolean {
   const params = new URLSearchParams(window.location.search);
@@ -92,8 +104,9 @@ function AppContent() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const showDemoSwitcher = shouldShowDemoSwitcher(config);
-  const hasInlineLocaleHeader =
-    config.id === 'tilet' || config.id === 'meskel' || config.id === 'jebena';
+  const hasInlineLocaleHeader = Boolean(
+    config.id && INLINE_CONTROL_TEMPLATES.has(config.id)
+  );
   const showFloatingLocale = !hasInlineLocaleHeader || !isIntroOpen;
 
   useEffect(() => {
@@ -286,6 +299,11 @@ function AppContent() {
       {config.id === 'tilet' && <TiletTemplate config={config} />}
       {config.id === 'meskel' && <MeskelBentoTemplate config={config} />}
       {config.id === 'jebena' && <JebenaEssentialTemplate config={config} />}
+      {config.id === 'axum' && <AxumRailTemplate config={config} theme={theme} />}
+      {config.id === 'zema' && <ZemaDeckTemplate config={config} theme={theme} />}
+      {config.id === 'lalibela' && (
+        <LalibelaBroadsheetTemplate config={config} theme={theme} />
+      )}
       {(!config.id || config.id === 'classic') && (
         <ClassicTemplate config={config} theme={theme} />
       )}

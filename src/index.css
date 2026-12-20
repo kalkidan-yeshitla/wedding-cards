@@ -544,4 +544,171 @@ body {
   --c-gold: #e0b454;
   font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
 }
+
+/* #region Architectural & Editorial Ethiopian Themes (Axum, Zema, Lalibela) */
+:root[data-theme="axum"] {
+  --font-serif: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #26201a;
+  --color-sand: #635344;
+  --color-taupe: #9a6332;
+  --color-mocha: #756456;
+  --color-espresso: #f5f0e7;
+  --color-footer-bg: #231c16;
+  --color-footer-text: #f5f0e7;
+  --color-footer-accent: #d8b288;
+  --color-input-bg: rgba(38, 32, 26, 0.05);
+  --color-accent-contrast: #f5f0e7;
+}
+
+:root[data-theme="axum"][data-mode="dark"] {
+  --color-cream: #f2eae0;
+  --color-sand: #cfc2b1;
+  --color-taupe: #d89b62;
+  --color-mocha: #a99b8d;
+  --color-espresso: #161412;
+  --color-footer-bg: #100e0d;
+  --color-footer-text: #f2eae0;
+  --color-footer-accent: #d89b62;
+  --color-accent-contrast: #161412;
+}
+
+:root[data-theme="zema"] {
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #1f2235;
+  --color-sand: #575b75;
+  --color-taupe: #36406b;
+  --color-mocha: #6f7288;
+  --color-espresso: #f7f3f0;
+  --color-footer-bg: #1c1f33;
+  --color-footer-text: #f7f3f0;
+  --color-footer-accent: #e3c37f;
+  --color-input-bg: rgba(31, 34, 53, 0.05);
+  --color-accent-contrast: #f7f3f0;
+}
+
+:root[data-theme="zema"][data-mode="dark"] {
+  --color-cream: #f2eef7;
+  --color-sand: #c9c8dc;
+  --color-taupe: #e3c37f;
+  --color-mocha: #9c9db5;
+  --color-espresso: #151422;
+  --color-footer-bg: #0f0e1a;
+  --color-footer-text: #f2eef7;
+  --color-footer-accent: #e3c37f;
+  --color-accent-contrast: #151422;
+}
+
+:root[data-theme="lalibela"] {
+  --font-serif: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --font-sans: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+  --color-cream: #2b1d19;
+  --color-sand: #6a4e45;
+  --color-taupe: #9e4b3c;
+  --color-mocha: #7a6058;
+  --color-espresso: #f6eee8;
+  --color-footer-bg: #261915;
+  --color-footer-text: #f6eee8;
+  --color-footer-accent: #d8be7d;
+  --color-input-bg: rgba(43, 29, 25, 0.05);
+  --color-accent-contrast: #f6eee8;
+}
+
+:root[data-theme="lalibela"][data-mode="dark"] {
+  --color-cream: #f4e9e1;
+  --color-sand: #d4c0b5;
+  --color-taupe: #dc816d;
+  --color-mocha: #b0988d;
+  --color-espresso: #181210;
+  --color-footer-bg: #110c0b;
+  --color-footer-text: #f4e9e1;
+  --color-footer-accent: #d8be7d;
+  --color-accent-contrast: #181210;
+}
+
+.cultural-theme-axum[data-mode="light"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #f5f0e7;
+  --c-surface: #fcf9f3;
+  --c-surface-alt: #eae1d2;
+  --c-ink: #26201a;
+  --c-border: rgba(38, 32, 26, 0.14);
+  --c-input: #ffffff;
+  --c-accent: #9a6332;
+  --c-accent-ink: #f5f0e7;
+  --c-gold: #8c6230;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-axum[data-mode="dark"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #161412;
+  --c-surface: #211d1a;
+  --c-surface-alt: #2b2521;
+  --c-ink: #f2eae0;
+  --c-border: rgba(216, 155, 98, 0.22);
+  --c-input: #191613;
+  --c-accent: #d89b62;
+  --c-accent-ink: #161412;
+  --c-gold: #e4b882;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-zema[data-mode="light"] {
+  --font-display: 'Cormorant Garamond', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #f7f3f0;
+  --c-surface: #fffdfc;
+  --c-surface-alt: #ece6e2;
+  --c-ink: #1f2235;
+  --c-border: rgba(31, 34, 53, 0.14);
+  --c-input: #ffffff;
+  --c-accent: #36406b;
+  --c-accent-ink: #f7f3f0;
+  --c-gold: #a57f37;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-zema[data-mode="dark"] {
+  --font-display: 'Cormorant Garamond', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #151422;
+  --c-surface: #1f1e30;
+  --c-surface-alt: #29273f;
+  --c-ink: #f2eef7;
+  --c-border: rgba(227, 195, 127, 0.22);
+  --c-input: #171625;
+  --c-accent: #909cd6;
+  --c-accent-ink: #151422;
+  --c-gold: #e3c37f;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-lalibela[data-mode="light"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #f6eee8;
+  --c-surface: #fdf9f5;
+  --c-surface-alt: #ecdfd5;
+  --c-ink: #2b1d19;
+  --c-border: rgba(43, 29, 25, 0.15);
+  --c-input: #ffffff;
+  --c-accent: #9e4b3c;
+  --c-accent-ink: #f6eee8;
+  --c-gold: #6e6847;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+.cultural-theme-lalibela[data-mode="dark"] {
+  --font-display: 'Fraunces', 'Noto Serif Ethiopic', Georgia, serif;
+  --c-bg: #181210;
+  --c-surface: #241b17;
+  --c-surface-alt: #2f231e;
+  --c-ink: #f4e9e1;
+  --c-border: rgba(216, 190, 125, 0.24);
+  --c-input: #1a1411;
+  --c-accent: #dc816d;
+  --c-accent-ink: #181210;
+  --c-gold: #d8be7d;
+  font-family: 'DM Sans', 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+/* #endregion */
 /* #endregion */
