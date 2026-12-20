@@ -585,19 +585,19 @@ export const heritageDemoTemplate: InvitationConfig = {
 
 /**
  * 5. MIDNIGHT SAVE THE DATE (Navy & Champagne — Minimal Calendar Starter)
- * Added: Rendered Monthly Calendar Grid, Save to Google Calendar button, Apple/Outlook .ics download, Share button
- * Removed: Envelope, Music, Gallery, Couple Bios, Guestbook, Embedded Map
+ * Added: Rendered Monthly Calendar Grid, Save to Google Calendar button, Apple/Outlook .ics download, Share button, Couple Profile
+ * Removed: Envelope, Music, Gallery, Guestbook, Embedded Map
  */
 export const saveTheDateDemoTemplate: InvitationConfig = {
   id: 'savethedate',
   templateName: 'Midnight Floral Save the Date',
   packageLabel: 'Starter',
-  templateSummary: 'Floral midnight hero, Google Calendar save, .ics download, countdown & venue link.',
+  templateSummary: 'Floral midnight hero, couple profile, Google Calendar save, .ics download, countdown & venue link.',
   defaultTheme: 'midnight',
   openingStyle: 'none',
   meta: {
     title: 'Sarah & Jonah — Floral Save the Date',
-    description: 'Floral midnight digital Save the Date with one-tap Google Calendar and .ics download.',
+    description: 'Floral midnight digital Save the Date with couple profile, one-tap Google Calendar, and .ics download.',
   },
   coupleLabel: 'Sarah & Jonah',
   monogram: 'S & J',
@@ -624,10 +624,22 @@ export const saveTheDateDemoTemplate: InvitationConfig = {
     eventReminder: 'Saturday, September 18th, 2027 • Skylight Terrace',
   },
   couple: {
-    heading: '',
-    subtitle: '',
-    groom: { name: 'Jonah', role: 'Groom', avatar: '', quote: '' },
-    bride: { name: 'Sarah', role: 'Bride', avatar: '', quote: '' },
+    heading: 'Meet the Couple',
+    subtitle: 'Two hearts, one quiet promise',
+    groom: {
+      name: 'Jonah',
+      role: 'The Groom',
+      avatar: '/demo/classic/groom.jpg',
+      quote:
+        'A calm presence, endless curiosity, and a love that makes every ordinary evening feel unforgettable.',
+    },
+    bride: {
+      name: 'Sarah',
+      role: 'The Bride',
+      avatar: '/demo/classic/bride.jpg',
+      quote:
+        'Warm laughter, thoughtful grace, and the joy of turning every shared dream into our forever home.',
+    },
   },
   calendarEvent: {
     title: 'Sarah & Jonah — Wedding Celebration',
@@ -689,7 +701,7 @@ export const saveTheDateDemoTemplate: InvitationConfig = {
     envelope: false,
     music: false,
     countdown: true,
-    couple: false,
+    couple: true,
     events: true,
     map: false,
     gallery: false,

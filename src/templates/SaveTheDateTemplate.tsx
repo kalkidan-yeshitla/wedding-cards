@@ -303,7 +303,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
       </section>
 
       {/* ================= CALENDAR & DETAILS ================= */}
-      <div className="relative z-10 max-w-xl mx-auto px-5 pt-10 pb-20">
+      <div className="relative z-10 max-w-2xl mx-auto px-5 pt-10 pb-20">
         {/* Subtle radial ambient glow */}
         <div className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 w-[560px] h-[420px] bg-[var(--s-accent)]/10 blur-[120px] rounded-full -z-10" />
 
@@ -315,7 +315,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9 }}
-            className="relative overflow-hidden rounded-3xl border border-[var(--s-accent)]/35 bg-[var(--s-surface)]/92 backdrop-blur-md p-6 sm:p-9 shadow-[0_28px_70px_rgba(0,0,0,0.22)] mb-8 scroll-mt-10"
+            className="relative max-w-xl mx-auto overflow-hidden rounded-3xl border border-[var(--s-accent)]/35 bg-[var(--s-surface)]/92 backdrop-blur-md p-6 sm:p-9 shadow-[0_28px_70px_rgba(0,0,0,0.22)] mb-8 scroll-mt-10"
           >
             {/* Delicate inner floral accents */}
             <FloralCorner className="pointer-events-none absolute -top-2 -right-2 w-24 h-24 text-[var(--s-accent)]/25 -scale-x-100" />
@@ -428,6 +428,104 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
 
         <FloralDivider className="w-48 h-7 mx-auto text-[var(--s-accent)]/60 mb-8" />
 
+        {/* COUPLE PROFILE */}
+        {config.features.couple && (config.couple.bride.name || config.couple.groom.name) && (
+          <>
+            <motion.section
+              id="couple-profile"
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.85 }}
+              className="relative overflow-hidden rounded-3xl border border-[var(--s-accent)]/35 bg-[var(--s-surface)]/90 backdrop-blur-md px-6 py-9 sm:px-10 sm:py-11 shadow-[0_24px_60px_rgba(0,0,0,0.2)] mb-8"
+            >
+              {/* Delicate floral accents */}
+              <FloralCorner className="pointer-events-none absolute -top-2 -left-2 w-24 h-24 text-[var(--s-accent)]/20" />
+              <FloralCorner className="pointer-events-none absolute -bottom-2 -right-2 w-24 h-24 text-[var(--s-accent)]/20 scale-[-1]" />
+
+              <div className="relative z-10 text-center">
+                {config.couple.subtitle && (
+                  <p className="font-sans text-[10px] tracking-[0.28em] uppercase text-[var(--s-muted)] mb-2">
+                    {config.couple.subtitle}
+                  </p>
+                )}
+                <h2
+                  className="text-4xl sm:text-5xl text-[var(--s-ink)] leading-tight mb-9"
+                  style={{ fontFamily: 'var(--font-script)' }}
+                >
+                  {config.couple.heading || config.coupleLabel}
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-start gap-8 sm:gap-6">
+                  {[config.couple.bride, config.couple.groom].map((person, idx) => (
+                    <motion.div
+                      key={person.role + person.name}
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.75, delay: idx * 0.12 }}
+                      className={`flex flex-col items-center text-center group ${
+                        idx === 1
+                          ? 'order-3 sm:order-none sm:col-start-3'
+                          : 'order-1 sm:order-none sm:col-start-1'
+                      }`}
+                    >
+                      {/* Arched portrait frame */}
+                      <div className="relative w-40 sm:w-44 aspect-[4/5] mb-5 p-1.5 rounded-t-full rounded-b-2xl border border-[var(--s-accent)]/45 bg-[var(--s-bg)]/40 shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
+                        <div className="relative w-full h-full overflow-hidden rounded-t-full rounded-b-xl bg-[var(--s-bg)]">
+                          {person.avatar ? (
+                            <img
+                              src={person.avatar}
+                              alt={`${person.name} — ${person.role}`}
+                              className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-3xl text-[var(--s-accent)]/70" style={{ fontFamily: 'var(--font-serif)' }}>
+                              {person.name.charAt(0)}
+                            </div>
+                          )}
+                          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[var(--s-accent)]/25 rounded-t-full rounded-b-xl" />
+                        </div>
+                      </div>
+
+                      <p className="font-sans text-[9px] tracking-[0.3em] uppercase text-[var(--s-accent)] mb-1">
+                        {person.role}
+                      </p>
+                      <h3
+                        className="text-3xl sm:text-[2.15rem] text-[var(--s-ink)] leading-snug mb-2"
+                        style={{ fontFamily: 'var(--font-script)' }}
+                      >
+                        {person.name}
+                      </h3>
+                      <span className="block w-8 h-px bg-[var(--s-accent)]/40 mb-3" />
+                      {person.quote && (
+                        <p className="font-serif italic text-sm sm:text-[15px] text-[var(--s-soft)]/90 leading-relaxed max-w-[240px]">
+                          &ldquo;{person.quote}&rdquo;
+                        </p>
+                      )}
+                    </motion.div>
+                  ))}
+
+                  {/* Center Ampersand & Heart */}
+                  <div className="order-2 sm:order-none sm:col-start-2 sm:row-start-1 flex flex-row sm:flex-col items-center justify-center gap-2 sm:gap-1.5 py-1 sm:py-0 sm:pt-24 text-[var(--s-accent)]">
+                    <span className="h-px w-10 sm:w-px sm:h-8 bg-[var(--s-accent)]/30" />
+                    <span
+                      className="text-3xl sm:text-4xl leading-none select-none opacity-85"
+                      style={{ fontFamily: 'var(--font-script)' }}
+                    >
+                      &amp;
+                    </span>
+                    <FaHeart className="text-[9px] opacity-65" />
+                    <span className="h-px w-10 sm:w-px sm:h-8 bg-[var(--s-accent)]/30" />
+                  </div>
+                </div>
+              </div>
+            </motion.section>
+
+            <FloralDivider className="w-48 h-7 mx-auto text-[var(--s-accent)]/60 mb-8" />
+          </>
+        )}
+
         {/* COMPACT COUNTDOWN STRIP */}
         {config.features.countdown && (
           <motion.section
@@ -435,7 +533,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="grid grid-cols-4 gap-2.5 sm:gap-4 mb-8"
+            className="max-w-xl mx-auto grid grid-cols-4 gap-2.5 sm:gap-4 mb-8"
           >
             {[
               { label: pickText(UI_COPY.countdown.days, locale), value: timeLeft.days },
@@ -468,7 +566,7 @@ export default function SaveTheDateTemplate({ config }: TemplateProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="rounded-2xl border border-[var(--s-accent)]/25 bg-[var(--s-surface)]/80 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+            className="max-w-xl mx-auto rounded-2xl border border-[var(--s-accent)]/25 bg-[var(--s-surface)]/80 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
           >
             <div>
               <p className="font-sans text-[10px] tracking-[0.26em] uppercase text-[var(--s-accent)] mb-1.5">

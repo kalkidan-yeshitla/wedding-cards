@@ -364,7 +364,7 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
   savethedate: {
     templateName: 'ሚድናይት ፍሎራል ሴቭ ዘ ዴት',
     packageLabel: 'ስታርተር',
-    templateSummary: 'የምሽት አበባ ሽፋን፣ Google ካሌንደር፣ .ics ማውረድ፣ ቆጣሪ እና የቦታ ሊንክ።',
+    templateSummary: 'የምሽት አበባ ሽፋን፣ የሙሽሮች መገለጫ፣ Google ካሌንደር፣ .ics ማውረድ፣ ቆጣሪ እና የቦታ ሊንክ።',
     meta: { title: 'ሳራ እና ዮናስ — ፍሎራል ሴቭ ዘ ዴት' },
     coupleLabel: 'ሳራ እና ዮናስ',
     hero: {
@@ -377,6 +377,20 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
       heading: 'ቆጠራ',
       subtitle: 'እስከ ታላቁ ቀናችን',
       eventReminder: 'ቅዳሜ፣ መስከረም 8፣ 2020 ዓ.ም. • ስካይላይት ቴራስ',
+    },
+    couple: {
+      heading: 'ሙሽሮቹን ይተዋወቁ',
+      subtitle: 'ሁለት ልቦች፣ አንድ ቃል ኪዳን',
+      groom: {
+        name: 'ዮናስ',
+        role: 'ሙሽራው',
+        quote: 'ጸጥ ያለ መገኘት፣ ዘላለማዊ ፍቅር እና እያንዳንዱን ምሽት የማይረሳ የሚያደርግ ጓደኛ።',
+      },
+      bride: {
+        name: 'ሳራ',
+        role: 'ሙሽሪት',
+        quote: 'ሞቅ ያለ ሳቅ፣ ጸጋ እና እያንዳንዱን የጋራ ሕልም ወደ ዘላለማዊ ቤት የመቀየር ደስታ።',
+      },
     },
     calendarEvent: {
       title: 'ሳራ እና ዮናስ — የሰርግ በዓል',
