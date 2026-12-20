@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FaCheck, FaClipboard, FaLayerGroup } from 'react-icons/fa';
+import { FaCheck, FaClipboard, FaLayerGroup, FaTelegramPlane } from 'react-icons/fa';
 import {
   BUILDER_ADDONS,
   BUILDER_SECTIONS,
@@ -238,6 +238,12 @@ export default function PackageBuilderPanel({
     [activeTier, selectedSections, langPlan, calendarPlan, themePlan, addons, weddingDate]
   );
 
+  const botUsername = (
+    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined) ?? ''
+  )
+    .trim()
+    .replaceAll('@', '');
+
   const handleCopyBrief = async () => {
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -246,6 +252,16 @@ export default function PackageBuilderPanel({
     } catch {
       // Clipboard may be blocked in restricted contexts
     }
+  };
+
+  const handleSendTelegram = async () => {
+    await handleCopyBrief();
+    if (!botUsername) return;
+    window.open(
+      `https://t.me/${encodeURIComponent(botUsername)}?start=brief`,
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   const langOptions: { id: LangPlan; label: string }[] = [
@@ -362,18 +378,31 @@ export default function PackageBuilderPanel({
         <pre className="font-sans text-xs leading-relaxed whitespace-pre-wrap opacity-85">
           {summaryText}
         </pre>
-        <button
-          type="button"
-          onClick={handleCopyBrief}
-          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--c-accent)] px-5 py-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-accent-ink)] hover:opacity-90 cursor-pointer"
-        >
-          {copied ? <FaCheck /> : <FaClipboard />}
-          <span>
-            {copied
-              ? tr(locale, 'Summary Copied!', 'ተቀድቷል!')
-              : tr(locale, 'Copy Package Brief', 'ምርጫውን ቅዳ')}
-          </span>
-        </button>
+        <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopyBrief}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--c-accent)] px-5 py-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-accent-ink)] hover:opacity-90 cursor-pointer"
+          >
+            {copied ? <FaCheck /> : <FaClipboard />}
+            <span>
+              {copied
+                ? tr(locale, 'Summary Copied!', 'ተቀድቷል!')
+                : tr(locale, 'Copy Package Brief', 'ምርጫውን ቅዳ')}
+            </span>
+          </button>
+
+          {botUsername && (
+            <button
+              type="button"
+              onClick={handleSendTelegram}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--c-accent)] bg-[var(--c-surface)] px-5 py-3 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[var(--c-accent)] hover:bg-[var(--c-accent)] hover:text-[var(--c-accent-ink)] transition-colors cursor-pointer"
+            >
+              <FaTelegramPlane className="text-sm" />
+              <span>{tr(locale, 'Send on Telegram', 'በቴሌግራም ላክ')}</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
