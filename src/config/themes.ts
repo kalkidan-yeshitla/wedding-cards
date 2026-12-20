@@ -1,0 +1,105 @@
+import type { ThemeConfig, ThemeId } from '../types/invitation';
+
+export const THEMES: Record<ThemeId, ThemeConfig> = {
+  espresso: {
+    id: 'espresso',
+    name: 'Espresso & Gold',
+    tagline: 'Candlelit luxury evening',
+    isLight: false,
+    swatches: ['#2a221d', '#b89b8a', '#faf4ee'],
+    mapFilter: 'invert(90%) hue-rotate(180deg) contrast(110%) sepia(45%) brightness(88%)',
+    envelope: {
+      doorLeft: '/invitation/door_left_espresso.webp',
+      doorRight: '/invitation/door_right_espresso.webp',
+      bowLeft: '/invitation/bow_champagne_left.webp',
+      bowRight: '/invitation/bow_champagne_right.webp',
+      bowKnot: '/invitation/bow_champagne_knot.webp',
+      ribbonClass: 'bg-gradient-to-b from-[#C9B2A3]/95 via-[#B89B8A]/90 to-[#9E8272]/85',
+      ribbonBorderClass: 'border-[#D4AF37]/60',
+      seamGradient: 'from-[#FFF0B3] via-[#D4AF37] to-[#8C6514]',
+      backdropClass: 'bg-[#16100D]/95',
+    },
+  },
+  ivory: {
+    id: 'ivory',
+    name: 'Ivory & Sage',
+    tagline: 'Soft garden romance',
+    isLight: true,
+    swatches: ['#f7f3ec', '#6b7d66', '#252b26'],
+    mapFilter: 'saturate(0.75) contrast(102%) brightness(102%)',
+    envelope: {
+      doorLeft: '/invitation/door_left_luxury.webp',
+      doorRight: '/invitation/door_right_luxury.webp',
+      bowLeft: '/invitation/bow_champagne_left.webp',
+      bowRight: '/invitation/bow_champagne_right.webp',
+      bowKnot: '/invitation/bow_champagne_knot.webp',
+      ribbonClass: 'bg-gradient-to-b from-[#8A9B85]/95 via-[#6B7D66]/90 to-[#566652]/85',
+      ribbonBorderClass: 'border-[#D9CEBC]/70',
+      seamGradient: 'from-[#EAE3D5] via-[#BFA97A] to-[#8D7A52]',
+      backdropClass: 'bg-[#E9E3D8]/95',
+    },
+  },
+  emerald: {
+    id: 'emerald',
+    name: 'Royal Emerald',
+    tagline: 'Regal gold heritage',
+    isLight: false,
+    swatches: ['#0f2620', '#d4af37', '#f7f1e3'],
+    mapFilter: 'invert(92%) hue-rotate(140deg) contrast(108%) sepia(25%) brightness(85%)',
+    envelope: {
+      doorLeft: '/invitation/door_left_espresso.webp',
+      doorRight: '/invitation/door_right_espresso.webp',
+      bowLeft: '/invitation/bow_champagne_left.webp',
+      bowRight: '/invitation/bow_champagne_right.webp',
+      bowKnot: '/invitation/bow_champagne_knot.webp',
+      ribbonClass: 'bg-gradient-to-b from-[#1E4A3E]/95 via-[#14372E]/95 to-[#0C241E]/95',
+      ribbonBorderClass: 'border-[#D4AF37]/80',
+      seamGradient: 'from-[#FFF0B3] via-[#D4AF37] to-[#8C6514]',
+      backdropClass: 'bg-[#081511]/95',
+    },
+  },
+  editorial: {
+    id: 'editorial',
+    name: 'Burgundy Editorial',
+    tagline: 'Modern magazine contrast',
+    isLight: true,
+    swatches: ['#fbf7f4', '#6d2334', '#26181c'],
+    mapFilter: 'grayscale(30%) contrast(106%) brightness(99%)',
+    envelope: {
+      doorLeft: '/invitation/door_left_luxury.webp',
+      doorRight: '/invitation/door_right_luxury.webp',
+      bowLeft: '/invitation/bow_left.webp',
+      bowRight: '/invitation/bow_right.webp',
+      bowKnot: '/invitation/bow_knot.webp',
+      ribbonClass: 'bg-gradient-to-b from-[#8A3246]/95 via-[#6D2334]/95 to-[#4D1724]/95',
+      ribbonBorderClass: 'border-[#E6C7AE]/60',
+      seamGradient: 'from-[#F7E7DA] via-[#C69C7D] to-[#7B523E]',
+      backdropClass: 'bg-[#2B151B]/92',
+    },
+  },
+  midnight: {
+    id: 'midnight',
+    name: 'Midnight Save the Date',
+    tagline: 'Minimal navy & champagne',
+    isLight: false,
+    swatches: ['#0e1726', '#d8c3a5', '#f5f2eb'],
+    mapFilter: 'invert(92%) hue-rotate(190deg) contrast(105%) brightness(86%)',
+    envelope: {
+      doorLeft: '/invitation/door_left_espresso.webp',
+      doorRight: '/invitation/door_right_espresso.webp',
+      bowLeft: '/invitation/bow_champagne_left.webp',
+      bowRight: '/invitation/bow_champagne_right.webp',
+      bowKnot: '/invitation/bow_champagne_knot.webp',
+      ribbonClass: 'bg-gradient-to-b from-[#1B2B46]/95 via-[#132036]/95 to-[#0B1320]/95',
+      ribbonBorderClass: 'border-[#D8C3A5]/65',
+      seamGradient: 'from-[#F5F2EB] via-[#D8C3A5] to-[#8C7A60]',
+      backdropClass: 'bg-[#090F1A]/95',
+    },
+  },
+};
+
+export const THEME_LIST: ThemeConfig[] = Object.values(THEMES);
+
+export function isThemeId(value: string | null | undefined): value is ThemeId {
+  return Boolean(value && value in THEMES);
+}
