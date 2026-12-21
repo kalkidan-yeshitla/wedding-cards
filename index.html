@@ -15,6 +15,66 @@
     <meta name="twitter:title" content="Vowly Digital — 11 Modern &amp; Ethiopian Wedding Invitations" />
     <meta name="twitter:description" content="Preview 11 modern &amp; Ethiopian digital wedding invitation templates by Vowly Digital with EN/አማ localization and Light/Dark mode." />
     <meta name="twitter:image" content="/vowly-logo.jpg" />
+    <script>
+      (function () {
+        try {
+          var p = new URLSearchParams(window.location.search);
+          var qm = p.get('mode');
+          var sm = window.localStorage.getItem('wedding-app-mode');
+          var mode = qm === 'light' || qm === 'dark'
+            ? qm
+            : (sm === 'light' || sm === 'dark'
+              ? sm
+              : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+          document.documentElement.setAttribute('data-mode', mode);
+
+          var ql = p.get('lang');
+          var sl = window.localStorage.getItem('wedding-app-locale');
+          var lang = ql === 'en' || ql === 'am'
+            ? ql
+            : (sl === 'en' || sl === 'am'
+              ? sl
+              : ((navigator.language || '').toLowerCase().startsWith('am') ? 'am' : 'en'));
+          document.documentElement.setAttribute('lang', lang);
+
+          var qt = p.get('template');
+          if (qt) {
+            var themeMap = {
+              classic: 'espresso',
+              garden: 'ivory',
+              editorial: 'editorial',
+              heritage: 'emerald',
+              savethedate: 'midnight',
+              tilet: 'tilet',
+              meskel: 'meskel',
+              jebena: 'jebena',
+              axum: 'axum',
+              zema: 'zema',
+              lalibela: 'lalibela',
+              'grad-classic': 'grad-classic',
+              'grad-editorial': 'grad-editorial',
+              'grad-habesha': 'grad-habesha',
+              'grad-essential': 'grad-essential',
+              'grad-premier': 'grad-premier',
+              'grad-builder': 'grad-builder',
+              'bs-classic': 'bs-classic',
+              'bs-editorial': 'bs-editorial',
+              'bs-habesha': 'bs-habesha',
+              'bs-essential': 'bs-essential',
+              'bs-premier': 'bs-premier',
+              'bs-builder': 'bs-builder'
+            };
+            if (themeMap[qt]) {
+              document.documentElement.setAttribute('data-theme', themeMap[qt]);
+            }
+          } else if (p.get('category') === 'graduation') {
+            document.documentElement.setAttribute('data-theme', 'grad-classic');
+          } else if (p.get('category') === 'bridal-shower') {
+            document.documentElement.setAttribute('data-theme', 'bs-classic');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

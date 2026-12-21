@@ -89,6 +89,9 @@ export const UI_COPY = {
   demoSwitcher: {
     button: { en: 'Templates', am: 'ቴምፕሌቶች' },
     heading: { en: 'Template Showcase', am: 'የቴምፕሌት ማሳያ' },
+    weddingsTab: { en: 'Weddings', am: 'ሠርግ' },
+    graduationsTab: { en: 'Graduations', am: 'ምረቃ' },
+    bridalShowerTab: { en: 'Bridal', am: 'ብራይዳል ሻወር' },
     replayIntro: { en: 'Replay Intro', am: 'መክፈቻውን ድገም' },
     copyLink: { en: 'Copy Link', am: 'ሊንኩን ቅዳ' },
     copied: { en: 'Copied', am: 'ተቀድቷል' },

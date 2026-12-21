@@ -167,6 +167,33 @@ async function sendText(
   }
   return tgCall(botToken, 'sendMessage', payload);
 }
+
+/**
+ * Updates an inline wizard card in place so steps stay inside one clean
+ * message. Falls back to sendMessage if the original message cannot be edited.
+ */
+async function editOrSendText(
+  botToken: string,
+  chatId: number | string,
+  messageId: number | undefined,
+  text: string,
+  keyboard?: InlineButton[][]
+): Promise<boolean> {
+  if (messageId !== undefined) {
+    const payload: Record<string, unknown> = {
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      parse_mode: 'HTML',
+    };
+    if (keyboard) {
+      payload.reply_markup = { inline_keyboard: keyboard };
+    }
+    const edited = await tgCall(botToken, 'editMessageText', payload);
+    if (edited) return true;
+  }
+  return sendText(botToken, chatId, text, keyboard);
+}
 // #endregion
 
 // #region Bilingual Menus & Stateless Builder Keyboards
@@ -385,7 +412,7 @@ async function handleLeadConfirm(
       '<b>Request received!</b> 🎉\nPlease reply with your <b>wedding date</b> and preferred <b>phone number or template name</b> so our team can prepare your quote.',
       '<b>ጥያቄዎ ደርሶናል!</b> 🎉\nእባክዎ <b>የሰርግ ቀንዎን</b> እና <b>ስልክ ቁጥርዎን ወይም የመረጡትን ቴምፕሌት</b> ይላኩልን።'
     );
-    await sendText(env.botToken, chatId, reply, [
+    await editOrSendText(env.botToken, chatId, callback.message?.message_id, reply, [
       [{ text: pick(lang, 'Back to Menu', 'ወደ ዋና ማውጫ'), callback_data: `m:${lang}` }],
     ]);
   }
@@ -419,7 +446,13 @@ async function handleCallback(env: BotEnv, callback: TgCallbackQuery): Promise<v
 
   const view = staticViews[prefix] ?? buildStepView(prefix, payload, lang);
   if (view) {
-    await sendText(env.botToken, chatId, view.text, view.keyboard);
+    await editOrSendText(
+      env.botToken,
+      chatId,
+      callback.message?.message_id,
+      view.text,
+      view.keyboard
+    );
   }
 }
 // #endregion

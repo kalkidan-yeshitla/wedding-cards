@@ -1,6 +1,39 @@
-export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
-export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
-export type OpeningStyle = 'envelope' | 'wax-seal' | 'curtain' | 'tibeb-gate' | 'none';
+export type EventCategory = 'wedding' | 'graduation' | 'bridal-shower';
+export type ThemeId =
+  | 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight'
+  | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela'
+  | 'grad-classic' | 'grad-editorial' | 'grad-habesha' | 'grad-essential' | 'grad-premier' | 'grad-builder'
+  | 'bs-classic' | 'bs-editorial' | 'bs-habesha' | 'bs-essential' | 'bs-premier' | 'bs-builder';
+export type TemplateId =
+  | 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate'
+  | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela'
+  | 'grad-classic' | 'grad-editorial' | 'grad-habesha' | 'grad-essential' | 'grad-premier' | 'grad-builder'
+  | 'bs-classic' | 'bs-editorial' | 'bs-habesha' | 'bs-essential' | 'bs-premier' | 'bs-builder';
+export type OpeningStyle =
+  | 'envelope'
+  | 'wax-seal'
+  | 'curtain'
+  | 'tibeb-gate'
+  | 'editorial-magazine'
+  | 'midnight-iris'
+  | 'meskel-bloom'
+  | 'jebena-steam'
+  | 'axum-monolith'
+  | 'zema-vinyl'
+  | 'lalibela-arch'
+  | 'tassel-turn'
+  | 'editorial-year-wipe'
+  | 'habesha-laurel-gate'
+  | 'campus-pocket-slip'
+  | 'honors-diploma-ribbon'
+  | 'blueprint-fold'
+  | 'champagne-pop'
+  | 'linen-ribbon-fold'
+  | 'shemma-circle-bloom'
+  | 'tea-cup-lift'
+  | 'silk-knot-part'
+  | 'petal-grid-reveal'
+  | 'none';
 export type AmbientMood = 'romantic' | 'botanical' | 'regal';
 
 export interface ThemeEnvelopeAssets {
@@ -134,6 +167,7 @@ export interface FeatureFlags {
 
 export interface InvitationConfig {
   id?: TemplateId;
+  category?: EventCategory;
   templateName?: string;
   packageLabel?: string;
   templateSummary?: string;
