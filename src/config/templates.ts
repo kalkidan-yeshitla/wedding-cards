@@ -1,5 +1,7 @@
 import { STUDIO_BRAND } from './studio';
-import type { InvitationConfig, TemplateId } from '../types/invitation';
+import { ALL_EXTRA_EVENT_PACKS } from '../data/categories';
+import type { EventTemplatePack } from '../types/eventPacks';
+import type { InvitationConfig, TemplateId, ThemeId } from '../types/invitation';
 
 const DEFAULT_MAP_EMBED =
   'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3940.890942948286!2d38.72531801927029!3d8.982182088244734!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b87007bb4ebed%3A0x956fef782d88f2ab!2sMekanissa%20Abo%20Church!5e0!3m2!1sen!2set!4v1793723864667!5m2!1sen!2set';
@@ -2215,6 +2217,123 @@ export const bsBuilderTemplate: InvitationConfig = {
   features: { envelope: true, music: false, countdown: true, couple: false, events: true, map: true, gallery: false, rsvp: true, gifts: true, calendar: true, guestbook: true, localization: true, themeToggle: true, dualCalendar: true, packageBuilder: true, showDemoSwitcher: true },
 };
 
+function eventPackToConfig(pack: EventTemplatePack): InvitationConfig {
+  const startMs = Date.parse(pack.targetDate);
+  const startDate = Number.isNaN(startMs) ? new Date('2027-10-16T15:00:00Z') : new Date(startMs);
+  const endDate = new Date(startDate.getTime() + 4 * 60 * 60 * 1000);
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return {
+    id: pack.id,
+    category: pack.category,
+    templateName: pack.templateName.en,
+    packageLabel: pack.packageLabel.en,
+    templateSummary: pack.summary.en,
+    defaultTheme: pack.id as ThemeId,
+    openingStyle: pack.revealEffect,
+    meta: {
+      title: `${pack.honoreeName.en} — ${pack.templateName.en}`,
+      description: pack.summary.en,
+    },
+    coupleLabel: pack.honoreeName.en,
+    monogram: pack.monogram,
+    backgroundImage: pack.image,
+    backgroundPosition: 'center center',
+    music: { title: '', volume: 0 },
+    envelope: { greeting: pack.greeting.en, hint: pack.hint.en },
+    hero: {
+      eyebrow: pack.eyebrow.en,
+      heading: pack.honoreeName.en,
+      signature: pack.honoreeName.en,
+      message: pack.heroMessage.en,
+    },
+    countdown: {
+      heading: 'Countdown',
+      subtitle: pack.tagline.en,
+      targetDate: pack.targetDate,
+      eventReminder: pack.eventReminder.en,
+    },
+    couple: {
+      heading: '',
+      subtitle: '',
+      groom: { name: '', role: '', avatar: '', quote: '' },
+      bride: { name: '', role: '', avatar: '', quote: '' },
+    },
+    calendarEvent: {
+      title: `${pack.honoreeName.en} — ${pack.templateName.en}`,
+      startIso: startDate.toISOString(),
+      endIso: endDate.toISOString(),
+      location: `${pack.venueName.en}, ${pack.venueAddress.en}`,
+      description: pack.summary.en,
+      monthLabel: monthNames[startDate.getUTCMonth()],
+      year: startDate.getUTCFullYear(),
+      monthIndex: startDate.getUTCMonth(),
+      highlightDay: startDate.getUTCDate(),
+    },
+    eventsSection: {
+      heading: 'Schedule',
+      subtitle: pack.tagline.en,
+      events: pack.schedule.map((s) => ({
+        title: s.title.en,
+        dateDisplay: pack.eventReminder.en,
+        timeDisplay: s.time.en,
+        venueName: s.venue.en,
+        address: pack.venueAddress.en,
+        mapsUrl: 'https://maps.google.com/?q=Addis+Ababa+Ethiopia',
+        ctaLabel: 'Open Map',
+      })),
+      map: {
+        heading: 'Location',
+        subtitle: 'Directions',
+        badge: pack.venueName.en,
+        venueName: pack.venueName.en,
+        address: pack.venueAddress.en,
+        details: pack.dressHint.en,
+        embedUrl: DEFAULT_MAP_EMBED,
+        directionsUrl: 'https://maps.google.com/?q=Addis+Ababa+Ethiopia',
+        ctaLabel: 'Open Map',
+      },
+    },
+    gallery: { heading: '', subtitle: '', items: [] },
+    guestbook: {
+      heading: '',
+      subtitle: '',
+      deliveryLabel: '',
+      quickWishes: [],
+      apiEndpoint: import.meta.env.VITE_GUESTBOOK_API_URL || '/api/guestbook',
+      allowPhotos: false,
+    },
+    footer: {
+      message: pack.footerMessage.en,
+      tagline: pack.footerTagline.en,
+      brandName: STUDIO_BRAND.nameEn,
+      brandUrl: STUDIO_BRAND.url,
+    },
+    features: {
+      envelope: true,
+      music: false,
+      countdown: true,
+      couple: false,
+      events: true,
+      map: true,
+      gallery: false,
+      rsvp: true,
+      gifts: pack.gifts.length > 0,
+      calendar: true,
+      guestbook: true,
+      localization: true,
+      themeToggle: true,
+      dualCalendar: true,
+      packageBuilder: pack.layout === 'interactive-studio',
+      showDemoSwitcher: true,
+    },
+  };
+}
+
+const EXTRA_EVENT_TEMPLATES: InvitationConfig[] = ALL_EXTRA_EVENT_PACKS.map(eventPackToConfig);
+const EXTRA_EVENT_MAP = Object.fromEntries(
+  EXTRA_EVENT_TEMPLATES.map((cfg) => [cfg.id as TemplateId, cfg])
+) as Record<string, InvitationConfig>;
+
 export const TEMPLATE_MAP: Record<TemplateId, InvitationConfig> = {
   classic: classicDemoTemplate,
   garden: gardenDemoTemplate,
@@ -2239,7 +2358,8 @@ export const TEMPLATE_MAP: Record<TemplateId, InvitationConfig> = {
   'bs-essential': bsEssentialTemplate,
   'bs-premier': bsPremierTemplate,
   'bs-builder': bsBuilderTemplate,
-};
+  ...EXTRA_EVENT_MAP,
+} as Record<TemplateId, InvitationConfig>;
 
 export const DEMO_TEMPLATES: InvitationConfig[] = [
   classicDemoTemplate,
@@ -2265,6 +2385,7 @@ export const DEMO_TEMPLATES: InvitationConfig[] = [
   bsEssentialTemplate,
   bsPremierTemplate,
   bsBuilderTemplate,
+  ...EXTRA_EVENT_TEMPLATES,
 ];
 
 export function isTemplateId(value: string | null | undefined): value is TemplateId {

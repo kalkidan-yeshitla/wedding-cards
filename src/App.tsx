@@ -4,7 +4,9 @@ import WaxSealReveal from './components/WaxSealReveal';
 import CurtainReveal from './components/CurtainReveal';
 import TibebGateReveal from './components/TibebGateReveal';
 import TemplateRevealGate from './components/reveals/TemplateRevealGate';
+import EventPackReveal from './components/reveals/EventPackReveal';
 import { isCustomRevealStyle } from './components/reveals/useRevealState';
+import { EXTRA_EVENT_PACK_MAP } from './data/categories';
 import MusicPlayer from './components/MusicPlayer';
 import DemoSwitcher from './components/DemoSwitcher';
 import FloatingLocaleToggle from './components/FloatingLocaleToggle';
@@ -45,6 +47,7 @@ const BsHabeshaTemplate = lazy(() => import('./templates/bridal/BsHabeshaTemplat
 const BsEssentialTemplate = lazy(() => import('./templates/bridal/BsEssentialTemplate'));
 const BsPremierTemplate = lazy(() => import('./templates/bridal/BsPremierTemplate'));
 const BsBuilderTemplate = lazy(() => import('./templates/bridal/BsBuilderTemplate'));
+const EventShowcaseTemplate = lazy(() => import('./templates/events/EventShowcaseTemplate'));
 
 function TemplateFallback() {
   return (
@@ -86,12 +89,24 @@ function adaptThemeForMode(base: ThemeConfig, isDark: boolean): ThemeConfig {
   };
 }
 
+const CATEGORY_DEFAULTS: Record<string, TemplateId> = {
+  graduation: 'grad-classic',
+  'bridal-shower': 'bs-classic',
+  birthday: 'bday-classic',
+  'baby-shower': 'baby-classic',
+  confession: 'conf-classic',
+  proposal: 'prop-classic',
+  corporate: 'corp-classic',
+};
+
 function getInitialTemplate(): TemplateId {
   const params = new URLSearchParams(window.location.search);
   const queryTemplate = params.get('template');
   if (isTemplateId(queryTemplate)) return queryTemplate;
-  if (params.get('category') === 'graduation') return 'grad-classic';
-  if (params.get('category') === 'bridal-shower') return 'bs-classic';
+  const category = params.get('category');
+  if (category && category in CATEGORY_DEFAULTS) {
+    return CATEGORY_DEFAULTS[category];
+  }
   return 'classic';
 }
 
@@ -202,9 +217,10 @@ function AppContent() {
 
   const showDemoSwitcher = shouldShowDemoSwitcher(config);
   const hasInlineLocaleHeader = Boolean(
-    config.id && INLINE_CONTROL_TEMPLATES.has(config.id)
+    config.id && (INLINE_CONTROL_TEMPLATES.has(config.id) || Boolean(EXTRA_EVENT_PACK_MAP[config.id]))
   );
   const showFloatingLocale = !hasInlineLocaleHeader || !isIntroOpen;
+  const extraPack = !realClientMode ? EXTRA_EVENT_PACK_MAP[templateId] : undefined;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', activeThemeId);
@@ -329,7 +345,15 @@ function AppContent() {
               onStartPlay={startMusic}
             />
           )}
-          {config.openingStyle === 'tibeb-gate' && (
+          {extraPack && (
+            <EventPackReveal
+              key={`extra-reveal-${introKey}-${templateId}`}
+              pack={extraPack}
+              onOpen={() => setIsIntroOpen(true)}
+              onStartPlay={startMusic}
+            />
+          )}
+          {!extraPack && config.openingStyle === 'tibeb-gate' && (
             <TibebGateReveal
               key={`tibeb-${introKey}-${templateId}`}
               coupleLabel={config.coupleLabel}
@@ -340,7 +364,7 @@ function AppContent() {
               onStartPlay={startMusic}
             />
           )}
-          {config.openingStyle && isCustomRevealStyle(config.openingStyle) && (
+          {!extraPack && config.openingStyle && isCustomRevealStyle(config.openingStyle) && (
             <TemplateRevealGate
               key={`reveal-${introKey}-${templateId}`}
               style={config.openingStyle}
@@ -352,7 +376,7 @@ function AppContent() {
               onStartPlay={startMusic}
             />
           )}
-          {(!config.openingStyle || config.openingStyle === 'envelope') && (
+          {!extraPack && (!config.openingStyle || config.openingStyle === 'envelope') && (
             <Envelope
               key={`env-${introKey}-${templateId}`}
               theme={theme}
@@ -440,7 +464,10 @@ function AppContent() {
         {config.id === 'bs-builder' && (
           <BsBuilderTemplate config={config} theme={theme} />
         )}
-        {(!config.id || config.id === 'classic') && (
+        {extraPack && (
+          <EventShowcaseTemplate pack={extraPack} config={config} theme={theme} />
+        )}
+        {!extraPack && (!config.id || config.id === 'classic') && (
           <ClassicTemplate config={config} theme={theme} />
         )}
       </Suspense>

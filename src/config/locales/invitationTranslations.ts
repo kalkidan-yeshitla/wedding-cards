@@ -1,4 +1,5 @@
 import { STUDIO_BRAND } from '../studio';
+import { ALL_EXTRA_EVENT_PACKS } from '../../data/categories';
 import type { LocaleCode } from '../../types/cultural';
 import type { InvitationConfig } from '../../types/invitation';
 
@@ -808,6 +809,34 @@ const AM_TEMPLATE_OVERRIDES: Record<string, DeepPartial<InvitationConfig>> = {
     eventsSection: { map: { venueName: 'ጎልደን ቴራስ', address: 'አዲስ አበባ፣ ኢትዮጵያ' } },
     footer: { message: 'ከቀላል ካርድ እስከ ሙሉ ብራይዳል ሻወር ጥቅል።', tagline: 'ብራይዳል ሻወር ጥቅል መምረጫ', brandName: STUDIO_BRAND.nameAm },
   },
+  ...Object.fromEntries(
+    ALL_EXTRA_EVENT_PACKS.map((pack) => [
+      pack.id,
+      {
+        templateName: pack.templateName.am,
+        packageLabel: pack.packageLabel.am,
+        templateSummary: pack.summary.am,
+        meta: { title: `${pack.honoreeName.am} — ${pack.templateName.am}` },
+        coupleLabel: pack.honoreeName.am,
+        envelope: { greeting: pack.greeting.am, hint: pack.hint.am },
+        hero: {
+          eyebrow: pack.eyebrow.am,
+          heading: pack.honoreeName.am,
+          signature: pack.honoreeName.am,
+          message: pack.heroMessage.am,
+        },
+        countdown: { eventReminder: pack.eventReminder.am },
+        eventsSection: {
+          map: { venueName: pack.venueName.am, address: pack.venueAddress.am },
+        },
+        footer: {
+          message: pack.footerMessage.am,
+          tagline: pack.footerTagline.am,
+          brandName: STUDIO_BRAND.nameAm,
+        },
+      },
+    ])
+  ),
 };
 
 const AM_ELA_KAL_OVERRIDE: DeepPartial<InvitationConfig> = {

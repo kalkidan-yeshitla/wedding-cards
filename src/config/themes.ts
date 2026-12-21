@@ -1,6 +1,7 @@
+import { ALL_EXTRA_EVENT_PACKS } from '../data/categories';
 import type { ThemeConfig, ThemeId } from '../types/invitation';
 
-export const THEMES: Record<ThemeId, ThemeConfig> = {
+const BASE_THEMES = {
   espresso: {
     id: 'espresso',
     name: 'Espresso & Gold',
@@ -439,6 +440,36 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     },
   },
 };
+
+const EXTRA_THEMES = Object.fromEntries(
+  ALL_EXTRA_EVENT_PACKS.map((pack) => [
+    pack.id,
+    {
+      id: pack.id as ThemeId,
+      name: pack.templateName.en,
+      tagline: pack.tagline.en,
+      isLight: true,
+      swatches: [pack.palette.bgLight, pack.palette.accentLight, pack.palette.goldLight] as [string, string, string],
+      mapFilter: 'saturate(0.84) contrast(103%)',
+      envelope: {
+        doorLeft: '/invitation/door_left_luxury.webp',
+        doorRight: '/invitation/door_right_luxury.webp',
+        bowLeft: '/invitation/bow_champagne_left.webp',
+        bowRight: '/invitation/bow_champagne_right.webp',
+        bowKnot: '/invitation/bow_champagne_knot.webp',
+        ribbonClass: 'bg-gradient-to-b from-[#6d5948]/95 via-[#4e3e32]/95 to-[#332820]/95',
+        ribbonBorderClass: 'border-[#c99b32]/70',
+        seamGradient: 'from-[#f8f4ed] via-[#c99b32] to-[#4e3e32]',
+        backdropClass: 'bg-[#1a1512]/92',
+      },
+    },
+  ])
+) as Record<string, ThemeConfig>;
+
+export const THEMES: Record<ThemeId, ThemeConfig> = {
+  ...BASE_THEMES,
+  ...EXTRA_THEMES,
+} as Record<ThemeId, ThemeConfig>;
 
 export const THEME_LIST: ThemeConfig[] = Object.values(THEMES);
 
