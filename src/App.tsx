@@ -26,6 +26,17 @@ import ColorModeProvider from './context/ColorModeContext';
 import { useColorMode } from './context/useColorMode';
 import { localizeInvitationConfig } from './config/locales/invitationTranslations';
 import { ambientPlayer } from './utils/ambientAudio';
+import {
+  applyCustomOverrides,
+  decodeCustomFromUrl,
+  extractTemplateDefaults,
+  getSupportedFeatures,
+  sanitizeCustomPayload,
+} from './utils/customizerBridge';
+import type {
+  VowlyReadyMessage,
+  WeddingCustomPayload,
+} from './utils/customizerBridge';
 import type { InvitationConfig, TemplateId, ThemeConfig, ThemeId } from './types/invitation';
 
 const DARK_MAP_FILTER =
@@ -62,6 +73,11 @@ const INLINE_CONTROL_TEMPLATES = new Set<TemplateId>([
   'lalibela',
 ]);
 
+function isEmbedMode(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('embed') === 'true';
+}
+
 function shouldShowDemoSwitcher(config: InvitationConfig): boolean {
   const params = new URLSearchParams(window.location.search);
   if (params.get('demo') === 'true') return true;
@@ -71,18 +87,26 @@ function shouldShowDemoSwitcher(config: InvitationConfig): boolean {
 }
 
 function AppContent() {
-  const { locale } = useLocale();
-  const { mode } = useColorMode();
+  const { locale, setLocale } = useLocale();
+  const { mode, setMode } = useColorMode();
   const realClientMode = isRealElaKalClient();
+  const embedMode = isEmbedMode();
   const [templateId, setTemplateId] = useState<TemplateId>(getInitialTemplate);
+  const [customPayload, setCustomPayload] = useState<WeddingCustomPayload | null>(() =>
+    decodeCustomFromUrl(),
+  );
 
   const rawConfig: InvitationConfig = realClientMode
     ? elaKalInvitation
     : TEMPLATE_MAP[templateId];
-  const config: InvitationConfig = localizeInvitationConfig(
+  const localizedConfig: InvitationConfig = localizeInvitationConfig(
     rawConfig,
     locale,
     realClientMode
+  );
+  const config: InvitationConfig = applyCustomOverrides(
+    localizedConfig,
+    customPayload
   );
 
   const [overrideTheme, setOverrideTheme] = useState<ThemeId | null>(() => {
@@ -91,14 +115,17 @@ function AppContent() {
     return isThemeId(t) ? t : null;
   });
 
-  const activeThemeId: ThemeId = overrideTheme ?? config.defaultTheme;
+  const activeThemeId: ThemeId =
+    customPayload?.theme ?? overrideTheme ?? config.defaultTheme;
   const theme = adaptThemeForMode(THEMES[activeThemeId], mode === 'dark');
 
   const hasOpening =
     config.features.envelope && config.openingStyle !== 'none';
 
   const [introKey, setIntroKey] = useState(0);
-  const [isIntroOpen, setIsIntroOpen] = useState(!hasOpening);
+  const [isIntroOpen, setIsIntroOpen] = useState(
+    () => !hasOpening || embedMode || Boolean(customPayload?.skipIntro),
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [usingAmbient, setUsingAmbient] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -123,6 +150,101 @@ function AppContent() {
       ambientPlayer.stop();
     };
   }, []);
+
+  // Apply locale/mode encoded in initial ?custom=... URL payload
+  useEffect(() => {
+    if (customPayload?.locale && customPayload.locale !== locale) {
+      setLocale(customPayload.locale);
+    }
+    if (customPayload?.mode && customPayload.mode !== mode) {
+      setMode(customPayload.mode);
+    }
+    // Only run on mount for URL-provided preferences
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep latest template snapshot in a ref so VOWLY_REQUEST_READY is always fresh
+  const readySnapshotRef = useRef({
+    templateId,
+    localizedConfig,
+    locale,
+    mode,
+  });
+  useEffect(() => {
+    readySnapshotRef.current = { templateId, localizedConfig, locale, mode };
+  });
+
+  // Announce active template capabilities & defaults to Vowly parent studio
+  useEffect(() => {
+    if (window.parent === window) return;
+    const snap = readySnapshotRef.current;
+    const message: VowlyReadyMessage = {
+      type: 'VOWLY_READY',
+      templateId: snap.templateId,
+      templateName: snap.localizedConfig.templateName ?? snap.templateId,
+      defaultTheme: snap.localizedConfig.defaultTheme,
+      openingStyle: snap.localizedConfig.openingStyle ?? 'none',
+      supportedFeatures: getSupportedFeatures(snap.localizedConfig),
+      defaults: extractTemplateDefaults(
+        snap.localizedConfig,
+        snap.locale,
+        snap.mode,
+      ),
+    };
+    window.parent.postMessage(message, '*');
+  }, [templateId, realClientMode]);
+
+  // Listen for live customization updates from Vowly studio iframe host
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; payload?: unknown } | null;
+      if (!data || typeof data !== 'object') return;
+
+      if (data.type === 'VOWLY_CUSTOMIZE') {
+        const sanitized = sanitizeCustomPayload(data.payload);
+        if (!sanitized) return;
+        setCustomPayload(sanitized);
+        if (sanitized.locale) setLocale(sanitized.locale);
+        if (sanitized.mode) setMode(sanitized.mode);
+        if (sanitized.skipIntro) setIsIntroOpen(true);
+      }
+
+      if (data.type === 'VOWLY_REQUEST_READY') {
+        const snap = readySnapshotRef.current;
+        const message: VowlyReadyMessage = {
+          type: 'VOWLY_READY',
+          templateId: snap.templateId,
+          templateName: snap.localizedConfig.templateName ?? snap.templateId,
+          defaultTheme: snap.localizedConfig.defaultTheme,
+          openingStyle: snap.localizedConfig.openingStyle ?? 'none',
+          supportedFeatures: getSupportedFeatures(snap.localizedConfig),
+          defaults: extractTemplateDefaults(
+            snap.localizedConfig,
+            snap.locale,
+            snap.mode,
+          ),
+        };
+        window.parent.postMessage(message, '*');
+      }
+
+      if (data.type === 'VOWLY_REPLAY_OPENING') {
+        const audio = audioRef.current;
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+        ambientPlayer.stop();
+        setUsingAmbient(false);
+        setIsPlaying(false);
+        setIsIntroOpen(false);
+        setIntroKey((k) => k + 1);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [setLocale, setMode]);
 
   const stopAllAudio = () => {
     const audio = audioRef.current;
