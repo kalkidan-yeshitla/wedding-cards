@@ -205,13 +205,13 @@ function buildWelcomeView(
     lang,
     [
       '<b>Welcome to Vowly Digital</b> ✨',
-      'Modern &amp; Ethiopian digital wedding invitations — bilingual (EN/አማ), Light &amp; Dark mode, dual calendars &amp; smart RSVP.',
+      'Modern &amp; Ethiopian digital invitations for weddings, bridal showers, graduations, birthdays, Kiristina, confessions, proposals &amp; corporate events — bilingual (EN/አማ), Light &amp; Dark mode &amp; smart RSVP.',
       '',
       'Choose an option below to explore or start your booking:',
     ].join('\n'),
     [
       '<b>እንኳን ወደ Vowly Digital (ቫውሊ ዲጂታል) በደህና መጡ</b> ✨',
-      'ዘመናዊ እና ባህላዊ የኢትዮጵያ ዲጂታል የሰርግ ግብዣዎች — EN/አማ፣ ብርሃን/ጨለማ፣ ድርብ ካሌንደር እና RSVP።',
+      'ዘመናዊ እና ባህላዊ የኢትዮጵያ ዲጂታል የሰርግ፣ የብራይዳል ሻወር እና የምረቃ ግብዣዎች — EN/አማ፣ ብርሃን/ጨለማ፣ ድርብ ካሌንደር እና RSVP።',
       '',
       'ለማየት ወይም ጥቅል ለመምረጥ ከታች ይጫኑ፡',
     ].join('\n')
@@ -220,7 +220,7 @@ function buildWelcomeView(
   const keyboard: InlineButton[][] = [];
   if (demoUrl) {
     keyboard.push([
-      { text: pick(lang, 'Explore 11 Live Designs', '11 ዲዛይኖችን ይመልከቱ'), url: demoUrl },
+      { text: pick(lang, 'Explore 53 Live Designs', '53 ዲዛይኖችን ይመልከቱ'), url: demoUrl },
     ]);
   }
   keyboard.push(
@@ -264,12 +264,24 @@ function buildPricingView(
     [{ text: pick(lang, 'Start Package Selection', 'ጥቅል መምረጥ ጀምር'), callback_data: `s:${lang}` }],
   ];
   if (demoUrl) {
-    keyboard.push([
-      {
-        text: pick(lang, 'Open Interactive Builder', 'የቀጥታ ጥቅል መምረጫ'),
-        url: `${demoUrl}/?template=jebena`,
-      },
-    ]);
+    keyboard.push(
+      [
+        {
+          text: pick(lang, 'Wedding Builder', 'የሰርግ መምረጫ'),
+          url: `${demoUrl}/?template=jebena&category=wedding`,
+        },
+        {
+          text: pick(lang, 'Bridal Builder', 'ብራይዳል መምረጫ'),
+          url: `${demoUrl}/?template=bs-builder&category=bridal-shower`,
+        },
+      ],
+      [
+        {
+          text: pick(lang, 'Graduation Builder', 'የምረቃ መምረጫ'),
+          url: `${demoUrl}/?template=grad-builder&category=graduation`,
+        },
+      ]
+    );
   }
   keyboard.push([{ text: pick(lang, 'Back to Menu', 'ወደ ዋና ማውጫ'), callback_data: `m:${lang}` }]);
   return { text, keyboard };
@@ -524,7 +536,7 @@ async function handleMessage(env: BotEnv, message: TgMessage): Promise<void> {
   }
   if (text.startsWith('/templates')) {
     const msg = env.demoUrl
-      ? `Explore all 11 live designs here: ${escapeHtmlSafe(env.demoUrl)}`
+      ? `Explore all 53 live designs across 8 categories: ${escapeHtmlSafe(env.demoUrl)}`
       : 'Our live showcase link will be added shortly.';
     await sendText(env.botToken, message.chat.id, msg);
     return;

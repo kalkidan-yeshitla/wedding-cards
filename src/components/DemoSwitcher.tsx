@@ -2,9 +2,6 @@ import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   FaCheck,
-  FaGlassCheers,
-  FaGraduationCap,
-  FaHeart,
   FaLayerGroup,
   FaLink,
   FaRedo,
@@ -18,6 +15,8 @@ import { localizeInvitationConfig } from '../config/locales/invitationTranslatio
 import { UI_COPY, pickText } from '../config/locales/uiCopy';
 import type { EventCategory, InvitationConfig, TemplateId } from '../types/invitation';
 
+type SwitcherFilter = 'all' | EventCategory;
+
 interface DemoSwitcherProps {
   activeTemplate: TemplateId;
   onSelectTemplate: (template: TemplateId) => void;
@@ -25,95 +24,79 @@ interface DemoSwitcherProps {
   hasOpening: boolean;
 }
 
-// #region Helper Functions
+const VALID_CATEGORIES = new Set<EventCategory>([
+  'wedding',
+  'bridal-shower',
+  'graduation',
+  'birthday',
+  'baby-shower',
+  'confession',
+  'proposal',
+  'corporate',
+]);
+
+// #region Helpers
 function getTemplateCategory(config?: InvitationConfig): EventCategory {
-  if (config?.category === 'graduation') return 'graduation';
-  if (config?.category === 'bridal-shower') return 'bridal-shower';
+  if (config?.category && VALID_CATEGORIES.has(config.category)) {
+    return config.category;
+  }
   return 'wedding';
 }
 
-function getInitialCategory(activeTemplate: TemplateId): EventCategory {
+function getInitialCategory(activeTemplate: TemplateId): SwitcherFilter {
   const param = new URLSearchParams(window.location.search).get('category');
-  if (param === 'graduation' || param === 'wedding' || param === 'bridal-shower') {
-    return param;
+  if (param && VALID_CATEGORIES.has(param as EventCategory)) {
+    return param as EventCategory;
   }
   return getTemplateCategory(TEMPLATE_MAP[activeTemplate]);
 }
 // #endregion
 
 // #region Focused Subcomponents
-function CategoryTabs({
+function CategoryPillBar({
   activeCategory,
-  weddingCount,
-  graduationCount,
-  bridalCount,
-  weddingLabel,
-  graduationLabel,
-  bridalLabel,
+  counts,
+  labels,
   onSelect,
 }: {
-  activeCategory: EventCategory;
-  weddingCount: number;
-  graduationCount: number;
-  bridalCount: number;
-  weddingLabel: string;
-  graduationLabel: string;
-  bridalLabel: string;
-  onSelect: (next: EventCategory) => void;
+  activeCategory: SwitcherFilter;
+  counts: Record<SwitcherFilter, number>;
+  labels: Record<SwitcherFilter, string>;
+  onSelect: (next: SwitcherFilter) => void;
 }) {
-  const tabs: {
-    id: EventCategory;
-    label: string;
-    count: number;
-    icon: typeof FaHeart;
-  }[] = [
-    { id: 'wedding', label: weddingLabel, count: weddingCount, icon: FaHeart },
-    {
-      id: 'graduation',
-      label: graduationLabel,
-      count: graduationCount,
-      icon: FaGraduationCap,
-    },
-    {
-      id: 'bridal-shower',
-      label: bridalLabel,
-      count: bridalCount,
-      icon: FaGlassCheers,
-    },
+  const order: SwitcherFilter[] = [
+    'all',
+    'wedding',
+    'bridal-shower',
+    'graduation',
+    'birthday',
+    'baby-shower',
+    'confession',
+    'proposal',
+    'corporate',
   ];
 
   return (
     <div
-      className="grid grid-cols-3 gap-1 rounded-xl border border-taupe/25 bg-input-bg p-1 mb-3"
+      className="flex flex-wrap gap-1.5 mb-3"
       role="tablist"
       aria-label="Template categories"
     >
-      {tabs.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = activeCategory === tab.id;
-        const textClass = isActive
-          ? 'text-accent-contrast font-semibold'
-          : 'text-sand/80 hover:text-cream';
+      {order.map((id) => {
+        const isActive = activeCategory === id;
+        const cls = isActive
+          ? 'bg-taupe text-accent-contrast border-taupe font-semibold'
+          : 'bg-input-bg text-sand/85 border-taupe/25 hover:border-taupe/55 hover:text-cream';
         return (
           <button
-            key={tab.id}
+            key={id}
             type="button"
             role="tab"
             aria-selected={isActive}
-            onClick={() => onSelect(tab.id)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 px-1 font-sans text-[9px] tracking-[0.08em] uppercase transition-colors cursor-pointer ${textClass}`}
+            onClick={() => onSelect(id)}
+            className={`rounded-full border px-2.5 py-1 font-sans text-[9.5px] tracking-[0.06em] transition-colors cursor-pointer ${cls}`}
           >
-            {isActive && (
-              <motion.span
-                layoutId="switcher-category-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute inset-0 rounded-lg bg-taupe shadow-sm"
-              />
-            )}
-            <Icon className="relative z-10 text-[10px] shrink-0" />
-            <span className="relative z-10 truncate max-w-full">
-              {tab.label} ({tab.count})
-            </span>
+            {labels[id]} <span className="opacity-75">({counts[id]})</span>
           </button>
         );
       })}
@@ -168,7 +151,7 @@ function TemplateCardItem({
 }
 // #endregion
 
-// #region Multi-Event Template Switcher (Weddings & Graduations)
+// #region Multi-Category Template Showcase Switcher (All 8 Categories / 53 Templates)
 export default function DemoSwitcher({
   activeTemplate,
   onSelectTemplate,
@@ -178,7 +161,7 @@ export default function DemoSwitcher({
   const { locale } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<EventCategory>(() =>
+  const [activeCategory, setActiveCategory] = useState<SwitcherFilter>(() =>
     getInitialCategory(activeTemplate)
   );
 
@@ -187,27 +170,40 @@ export default function DemoSwitcher({
     [locale]
   );
 
-  const weddingTemplates = useMemo(
-    () => localizedTemplates.filter((t) => getTemplateCategory(t) === 'wedding'),
-    [localizedTemplates]
-  );
+  const counts = useMemo(() => {
+    const map: Record<SwitcherFilter, number> = {
+      all: localizedTemplates.length,
+      wedding: 0,
+      'bridal-shower': 0,
+      graduation: 0,
+      birthday: 0,
+      'baby-shower': 0,
+      confession: 0,
+      proposal: 0,
+      corporate: 0,
+    };
+    for (const tpl of localizedTemplates) {
+      map[getTemplateCategory(tpl)] += 1;
+    }
+    return map;
+  }, [localizedTemplates]);
 
-  const graduationTemplates = useMemo(
-    () => localizedTemplates.filter((t) => getTemplateCategory(t) === 'graduation'),
-    [localizedTemplates]
-  );
-
-  const bridalTemplates = useMemo(
-    () => localizedTemplates.filter((t) => getTemplateCategory(t) === 'bridal-shower'),
-    [localizedTemplates]
-  );
-
-  const templatesByCategory: Record<EventCategory, InvitationConfig[]> = {
-    wedding: weddingTemplates,
-    graduation: graduationTemplates,
-    'bridal-shower': bridalTemplates,
+  const labels: Record<SwitcherFilter, string> = {
+    all: pickText(UI_COPY.demoSwitcher.allTab, locale),
+    wedding: pickText(UI_COPY.demoSwitcher.weddingsTab, locale),
+    'bridal-shower': pickText(UI_COPY.demoSwitcher.bridalShowerTab, locale),
+    graduation: pickText(UI_COPY.demoSwitcher.graduationsTab, locale),
+    birthday: pickText(UI_COPY.demoSwitcher.birthdaysTab, locale),
+    'baby-shower': pickText(UI_COPY.demoSwitcher.babyTab, locale),
+    confession: pickText(UI_COPY.demoSwitcher.confessionsTab, locale),
+    proposal: pickText(UI_COPY.demoSwitcher.proposalsTab, locale),
+    corporate: pickText(UI_COPY.demoSwitcher.corporateTab, locale),
   };
-  const visibleTemplates = templatesByCategory[activeCategory];
+
+  const visibleTemplates = useMemo(() => {
+    if (activeCategory === 'all') return localizedTemplates;
+    return localizedTemplates.filter((t) => getTemplateCategory(t) === activeCategory);
+  }, [activeCategory, localizedTemplates]);
 
   const handleToggleOpen = () => {
     setIsOpen((prev) => {
@@ -241,7 +237,7 @@ export default function DemoSwitcher({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className="w-[min(21rem,calc(100vw-2.5rem))] rounded-2xl border border-taupe/40 bg-espresso/95 p-4 text-cream shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
+            className="w-[min(23rem,calc(100vw-2.5rem))] rounded-2xl border border-taupe/40 bg-espresso/95 p-4 text-cream shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md"
           >
             <div className="flex items-center justify-between mb-3 gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -264,39 +260,26 @@ export default function DemoSwitcher({
               </button>
             </div>
 
-            <CategoryTabs
+            <CategoryPillBar
               activeCategory={activeCategory}
-              weddingCount={weddingTemplates.length}
-              graduationCount={graduationTemplates.length}
-              bridalCount={bridalTemplates.length}
-              weddingLabel={pickText(UI_COPY.demoSwitcher.weddingsTab, locale)}
-              graduationLabel={pickText(UI_COPY.demoSwitcher.graduationsTab, locale)}
-              bridalLabel={pickText(UI_COPY.demoSwitcher.bridalShowerTab, locale)}
+              counts={counts}
+              labels={labels}
               onSelect={setActiveCategory}
             />
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeCategory}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16 }}
-                className="flex flex-col gap-2 mb-3 max-h-[52vh] overflow-y-auto pr-1"
-              >
-                {visibleTemplates.map((tpl) => (
-                  <TemplateCardItem
-                    key={tpl.id}
-                    template={tpl}
-                    isSelected={tpl.id === activeTemplate}
-                    onPick={() => {
-                      if (tpl.id) onSelectTemplate(tpl.id);
-                      setIsOpen(false);
-                    }}
-                  />
-                ))}
-              </motion.div>
-            </AnimatePresence>
+            <div className="flex flex-col gap-2 mb-3 max-h-[48vh] overflow-y-auto pr-1">
+              {visibleTemplates.map((tpl) => (
+                <TemplateCardItem
+                  key={tpl.id}
+                  template={tpl}
+                  isSelected={tpl.id === activeTemplate}
+                  onPick={() => {
+                    if (tpl.id) onSelectTemplate(tpl.id);
+                    setIsOpen(false);
+                  }}
+                />
+              ))}
+            </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-taupe/20">
               <button

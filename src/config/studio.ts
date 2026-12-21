@@ -1,6 +1,6 @@
 // #region Shared Studio Branding Config (override via Vite env vars in hosting)
 /**
- * Central Vowly Digital identity used across all 11 template footers, the
+ * Central Vowly Digital identity used across all 53 template footers, the
  * DemoSwitcher drawer, and showcase metadata. Override values via Vite env
  * variables in your hosting dashboard when needed.
  */
