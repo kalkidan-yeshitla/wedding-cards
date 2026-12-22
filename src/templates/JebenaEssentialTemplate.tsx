@@ -12,10 +12,8 @@ import PackageBuilderPanel from '../components/cultural/PackageBuilderPanel';
 import PostWeddingShowcase from '../components/cultural/PostWeddingShowcase';
 import SmartRsvpSection from '../components/cultural/SmartRsvpSection';
 import Footer from '../components/Footer';
-import {
-  BUILDER_SECTIONS,
-  TILET_COPY_PACK,
-} from '../config/culturalTemplates';
+import { BUILDER_SECTIONS } from '../config/culturalTemplates';
+import { getCopyPack } from '../config/culturalPacks';
 import { buildGoogleCalendarUrl } from '../utils/calendar';
 import { useLocale } from '../context/useLocale';
 import { useColorMode } from '../context/useColorMode';
@@ -54,7 +52,7 @@ function SelectedSectionsPreview({
   selectedSections: string[];
   googleCalUrl: string;
 }) {
-  const pack = TILET_COPY_PACK;
+  const pack = getCopyPack(config.id);
   const has = (id: string) => selectedSections.includes(id);
   const showInfoTabs = has('story') || has('gifts') || has('faq');
 

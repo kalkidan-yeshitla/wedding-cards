@@ -1,22 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Envelope from './components/Envelope';
 import WaxSealReveal from './components/WaxSealReveal';
 import CurtainReveal from './components/CurtainReveal';
 import TibebGateReveal from './components/TibebGateReveal';
+import TemplateRevealGate from './components/reveals/TemplateRevealGate';
+import EventPackReveal from './components/reveals/EventPackReveal';
+import { isCustomRevealStyle } from './components/reveals/useRevealState';
+import { EXTRA_EVENT_PACK_MAP } from './data/categories';
 import MusicPlayer from './components/MusicPlayer';
 import DemoSwitcher from './components/DemoSwitcher';
 import FloatingLocaleToggle from './components/FloatingLocaleToggle';
-import ClassicTemplate from './templates/ClassicTemplate';
-import GardenTemplate from './templates/GardenTemplate';
-import EditorialTemplate from './templates/EditorialTemplate';
-import HeritageTemplate from './templates/HeritageTemplate';
-import SaveTheDateTemplate from './templates/SaveTheDateTemplate';
-import TiletTemplate from './templates/TiletTemplate';
-import MeskelBentoTemplate from './templates/MeskelBentoTemplate';
-import JebenaEssentialTemplate from './templates/JebenaEssentialTemplate';
-import AxumRailTemplate from './templates/AxumRailTemplate';
-import ZemaDeckTemplate from './templates/ZemaDeckTemplate';
-import LalibelaBroadsheetTemplate from './templates/LalibelaBroadsheetTemplate';
 import { elaKalInvitation } from './config/clients/ela-kal';
 import { TEMPLATE_MAP, isTemplateId } from './config/templates';
 import { THEMES, isThemeId } from './config/themes';
@@ -26,18 +19,62 @@ import ColorModeProvider from './context/ColorModeContext';
 import { useColorMode } from './context/useColorMode';
 import { localizeInvitationConfig } from './config/locales/invitationTranslations';
 import { ambientPlayer } from './utils/ambientAudio';
-import {
-  applyCustomOverrides,
-  decodeCustomFromUrl,
-  extractTemplateDefaults,
-  getSupportedFeatures,
-  sanitizeCustomPayload,
-} from './utils/customizerBridge';
-import type {
-  VowlyReadyMessage,
-  WeddingCustomPayload,
-} from './utils/customizerBridge';
+import { applyCustomPayload } from './utils/vowlyBridge';
+import { useVowlyBridge } from './utils/useVowlyBridge';
 import type { InvitationConfig, TemplateId, ThemeConfig, ThemeId } from './types/invitation';
+
+// Lazy-load each template chunk so deep-linked visitors only download their chosen design
+const ClassicTemplate = lazy(() => import('./templates/ClassicTemplate'));
+const GardenTemplate = lazy(() => import('./templates/GardenTemplate'));
+const EditorialTemplate = lazy(() => import('./templates/EditorialTemplate'));
+const HeritageTemplate = lazy(() => import('./templates/HeritageTemplate'));
+const SaveTheDateTemplate = lazy(() => import('./templates/SaveTheDateTemplate'));
+const TiletTemplate = lazy(() => import('./templates/TiletTemplate'));
+const MeskelBentoTemplate = lazy(() => import('./templates/MeskelBentoTemplate'));
+const JebenaEssentialTemplate = lazy(() => import('./templates/JebenaEssentialTemplate'));
+const AxumRailTemplate = lazy(() => import('./templates/AxumRailTemplate'));
+const ZemaDeckTemplate = lazy(() => import('./templates/ZemaDeckTemplate'));
+const LalibelaBroadsheetTemplate = lazy(() => import('./templates/LalibelaBroadsheetTemplate'));
+const GradClassicTemplate = lazy(() => import('./templates/graduation/GradClassicTemplate'));
+const GradEditorialTemplate = lazy(() => import('./templates/graduation/GradEditorialTemplate'));
+const GradHabeshaTemplate = lazy(() => import('./templates/graduation/GradHabeshaTemplate'));
+const GradEssentialTemplate = lazy(() => import('./templates/graduation/GradEssentialTemplate'));
+const GradPremierTemplate = lazy(() => import('./templates/graduation/GradPremierTemplate'));
+const GradBuilderTemplate = lazy(() => import('./templates/graduation/GradBuilderTemplate'));
+const BsClassicTemplate = lazy(() => import('./templates/bridal/BsClassicTemplate'));
+const BsEditorialTemplate = lazy(() => import('./templates/bridal/BsEditorialTemplate'));
+const BsHabeshaTemplate = lazy(() => import('./templates/bridal/BsHabeshaTemplate'));
+const BsEssentialTemplate = lazy(() => import('./templates/bridal/BsEssentialTemplate'));
+const BsPremierTemplate = lazy(() => import('./templates/bridal/BsPremierTemplate'));
+const BsBuilderTemplate = lazy(() => import('./templates/bridal/BsBuilderTemplate'));
+const EventShowcaseTemplate = lazy(() => import('./templates/events/EventShowcaseTemplate'));
+
+function TemplateFallback() {
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center bg-espresso text-taupe transition-colors duration-300"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="flex flex-col items-center gap-3">
+        <span className="h-8 w-8 rounded-full border-2 border-taupe/30 border-t-taupe animate-spin" />
+        <span className="font-sans text-[10px] tracking-[0.26em] uppercase opacity-75">
+          Vowly Digital
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function syncThemeColorMeta(): void {
+  const computed = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue('--color-espresso')
+    .trim();
+  if (!computed) return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', computed);
+}
 
 const DARK_MAP_FILTER =
   'invert(92%) hue-rotate(180deg) contrast(106%) sepia(24%) brightness(86%)';
@@ -52,10 +89,24 @@ function adaptThemeForMode(base: ThemeConfig, isDark: boolean): ThemeConfig {
   };
 }
 
+const CATEGORY_DEFAULTS: Record<string, TemplateId> = {
+  graduation: 'grad-classic',
+  'bridal-shower': 'bs-classic',
+  birthday: 'bday-classic',
+  'baby-shower': 'baby-classic',
+  confession: 'conf-classic',
+  proposal: 'prop-classic',
+  corporate: 'corp-classic',
+};
+
 function getInitialTemplate(): TemplateId {
   const params = new URLSearchParams(window.location.search);
   const queryTemplate = params.get('template');
   if (isTemplateId(queryTemplate)) return queryTemplate;
+  const category = params.get('category');
+  if (category && category in CATEGORY_DEFAULTS) {
+    return CATEGORY_DEFAULTS[category];
+  }
   return 'classic';
 }
 
@@ -71,12 +122,19 @@ const INLINE_CONTROL_TEMPLATES = new Set<TemplateId>([
   'axum',
   'zema',
   'lalibela',
+  'grad-classic',
+  'grad-editorial',
+  'grad-habesha',
+  'grad-essential',
+  'grad-premier',
+  'grad-builder',
+  'bs-classic',
+  'bs-editorial',
+  'bs-habesha',
+  'bs-essential',
+  'bs-premier',
+  'bs-builder',
 ]);
-
-function isEmbedMode(): boolean {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('embed') === 'true';
-}
 
 function shouldShowDemoSwitcher(config: InvitationConfig): boolean {
   const params = new URLSearchParams(window.location.search);
@@ -90,11 +148,7 @@ function AppContent() {
   const { locale, setLocale } = useLocale();
   const { mode, setMode } = useColorMode();
   const realClientMode = isRealElaKalClient();
-  const embedMode = isEmbedMode();
   const [templateId, setTemplateId] = useState<TemplateId>(getInitialTemplate);
-  const [customPayload, setCustomPayload] = useState<WeddingCustomPayload | null>(() =>
-    decodeCustomFromUrl(),
-  );
 
   const rawConfig: InvitationConfig = realClientMode
     ? elaKalInvitation
@@ -104,10 +158,6 @@ function AppContent() {
     locale,
     realClientMode
   );
-  const config: InvitationConfig = applyCustomOverrides(
-    localizedConfig,
-    customPayload
-  );
 
   const [overrideTheme, setOverrideTheme] = useState<ThemeId | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -115,136 +165,16 @@ function AppContent() {
     return isThemeId(t) ? t : null;
   });
 
-  const activeThemeId: ThemeId =
-    customPayload?.theme ?? overrideTheme ?? config.defaultTheme;
-  const theme = adaptThemeForMode(THEMES[activeThemeId], mode === 'dark');
-
-  const hasOpening =
-    config.features.envelope && config.openingStyle !== 'none';
-
   const [introKey, setIntroKey] = useState(0);
-  const [isIntroOpen, setIsIntroOpen] = useState(
-    () => !hasOpening || embedMode || Boolean(customPayload?.skipIntro),
-  );
+  const [isIntroOpen, setIsIntroOpen] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === 'true') return true;
+    const base = TEMPLATE_MAP[getInitialTemplate()];
+    return !(base.features.envelope && base.openingStyle !== 'none');
+  });
   const [isPlaying, setIsPlaying] = useState(false);
   const [usingAmbient, setUsingAmbient] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const showDemoSwitcher = shouldShowDemoSwitcher(config);
-  const hasInlineLocaleHeader = Boolean(
-    config.id && INLINE_CONTROL_TEMPLATES.has(config.id)
-  );
-  const showFloatingLocale = !hasInlineLocaleHeader || !isIntroOpen;
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', activeThemeId);
-  }, [activeThemeId]);
-
-  useEffect(() => {
-    document.title = config.meta.title;
-  }, [config.meta.title]);
-
-  // Stop any playing audio cleanly when switching templates
-  useEffect(() => {
-    return () => {
-      ambientPlayer.stop();
-    };
-  }, []);
-
-  // Apply locale/mode encoded in initial ?custom=... URL payload
-  useEffect(() => {
-    if (customPayload?.locale && customPayload.locale !== locale) {
-      setLocale(customPayload.locale);
-    }
-    if (customPayload?.mode && customPayload.mode !== mode) {
-      setMode(customPayload.mode);
-    }
-    // Only run on mount for URL-provided preferences
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Keep latest template snapshot in a ref so VOWLY_REQUEST_READY is always fresh
-  const readySnapshotRef = useRef({
-    templateId,
-    localizedConfig,
-    locale,
-    mode,
-  });
-  useEffect(() => {
-    readySnapshotRef.current = { templateId, localizedConfig, locale, mode };
-  });
-
-  // Announce active template capabilities & defaults to Vowly parent studio
-  useEffect(() => {
-    if (window.parent === window) return;
-    const snap = readySnapshotRef.current;
-    const message: VowlyReadyMessage = {
-      type: 'VOWLY_READY',
-      templateId: snap.templateId,
-      templateName: snap.localizedConfig.templateName ?? snap.templateId,
-      defaultTheme: snap.localizedConfig.defaultTheme,
-      openingStyle: snap.localizedConfig.openingStyle ?? 'none',
-      supportedFeatures: getSupportedFeatures(snap.localizedConfig),
-      defaults: extractTemplateDefaults(
-        snap.localizedConfig,
-        snap.locale,
-        snap.mode,
-      ),
-    };
-    window.parent.postMessage(message, '*');
-  }, [templateId, realClientMode]);
-
-  // Listen for live customization updates from Vowly studio iframe host
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; payload?: unknown } | null;
-      if (!data || typeof data !== 'object') return;
-
-      if (data.type === 'VOWLY_CUSTOMIZE') {
-        const sanitized = sanitizeCustomPayload(data.payload);
-        if (!sanitized) return;
-        setCustomPayload(sanitized);
-        if (sanitized.locale) setLocale(sanitized.locale);
-        if (sanitized.mode) setMode(sanitized.mode);
-        if (sanitized.skipIntro) setIsIntroOpen(true);
-      }
-
-      if (data.type === 'VOWLY_REQUEST_READY') {
-        const snap = readySnapshotRef.current;
-        const message: VowlyReadyMessage = {
-          type: 'VOWLY_READY',
-          templateId: snap.templateId,
-          templateName: snap.localizedConfig.templateName ?? snap.templateId,
-          defaultTheme: snap.localizedConfig.defaultTheme,
-          openingStyle: snap.localizedConfig.openingStyle ?? 'none',
-          supportedFeatures: getSupportedFeatures(snap.localizedConfig),
-          defaults: extractTemplateDefaults(
-            snap.localizedConfig,
-            snap.locale,
-            snap.mode,
-          ),
-        };
-        window.parent.postMessage(message, '*');
-      }
-
-      if (data.type === 'VOWLY_REPLAY_OPENING') {
-        const audio = audioRef.current;
-        if (audio) {
-          audio.pause();
-          audio.currentTime = 0;
-        }
-        ambientPlayer.stop();
-        setUsingAmbient(false);
-        setIsPlaying(false);
-        setIsIntroOpen(false);
-        setIntroKey((k) => k + 1);
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [setLocale, setMode]);
 
   const stopAllAudio = () => {
     const audio = audioRef.current;
@@ -256,6 +186,111 @@ function AppContent() {
     setUsingAmbient(false);
     setIsPlaying(false);
   };
+
+  const handleReplayOpening = () => {
+    stopAllAudio();
+    setIsIntroOpen(false);
+    setIntroKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const { customPayload, clearCustomPayload } = useVowlyBridge({
+    templateId,
+    baseConfig: localizedConfig,
+    setLocale,
+    setMode,
+    setOverrideTheme,
+    onSkipIntro: () => setIsIntroOpen(true),
+    onReplayOpening: handleReplayOpening,
+  });
+
+  const config: InvitationConfig = applyCustomPayload(
+    localizedConfig,
+    customPayload
+  );
+
+  const activeThemeId: ThemeId = overrideTheme ?? config.defaultTheme;
+  const theme = adaptThemeForMode(THEMES[activeThemeId], mode === 'dark');
+
+  const hasOpening =
+    config.features.envelope && config.openingStyle !== 'none';
+
+  const showDemoSwitcher = shouldShowDemoSwitcher(config);
+  const hasInlineLocaleHeader = Boolean(
+    config.id && (INLINE_CONTROL_TEMPLATES.has(config.id) || Boolean(EXTRA_EVENT_PACK_MAP[config.id]))
+  );
+  const showFloatingLocale = !hasInlineLocaleHeader || !isIntroOpen;
+  const extraPack = !realClientMode ? EXTRA_EVENT_PACK_MAP[templateId] : undefined;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', activeThemeId);
+    if (activeThemeId !== config.defaultTheme) {
+      root.setAttribute('data-custom-theme', 'true');
+    } else {
+      root.removeAttribute('data-custom-theme');
+    }
+
+    const dynamicVarNames = [
+      '--color-espresso',
+      '--color-blush',
+      '--color-cream',
+      '--color-sand',
+      '--color-mocha',
+      '--color-taupe',
+      '--color-brown',
+      '--color-accent-contrast',
+      '--color-footer-bg',
+      '--color-footer-text',
+      '--color-footer-accent',
+      '--color-input-bg',
+    ];
+    const themePack = (EXTRA_EVENT_PACK_MAP as Record<string, (typeof EXTRA_EVENT_PACK_MAP)[keyof typeof EXTRA_EVENT_PACK_MAP]>)[activeThemeId];
+    if (themePack) {
+      const p = themePack.palette;
+      const isDark = mode === 'dark';
+      const bg = isDark ? p.bgDark : p.bgLight;
+      const surface = isDark ? p.surfaceDark : p.surfaceLight;
+      const ink = isDark ? p.inkDark : p.inkLight;
+      const accent = isDark ? p.accentDark : p.accentLight;
+      const accentInk = isDark ? p.accentInkDark : p.accentInkLight;
+      const gold = isDark ? p.goldDark : p.goldLight;
+      root.style.setProperty('--color-espresso', bg);
+      root.style.setProperty('--color-blush', surface);
+      root.style.setProperty('--color-cream', ink);
+      root.style.setProperty('--color-sand', `color-mix(in srgb, ${ink} 78%, ${bg})`);
+      root.style.setProperty('--color-mocha', `color-mix(in srgb, ${ink} 58%, ${bg})`);
+      root.style.setProperty('--color-taupe', accent);
+      root.style.setProperty('--color-brown', isDark ? p.surfaceAltDark : p.inkLight);
+      root.style.setProperty('--color-accent-contrast', accentInk);
+      root.style.setProperty('--color-footer-bg', isDark ? p.bgDark : p.inkLight);
+      root.style.setProperty('--color-footer-text', isDark ? p.inkDark : p.bgLight);
+      root.style.setProperty('--color-footer-accent', gold);
+      root.style.setProperty(
+        '--color-input-bg',
+        isDark ? 'rgba(255, 255, 255, 0.05)' : '#ffffff',
+      );
+    } else {
+      for (const name of dynamicVarNames) {
+        root.style.removeProperty(name);
+      }
+    }
+
+    // Wait one frame so CSS custom properties reflect the active theme + mode
+    const raf = window.requestAnimationFrame(syncThemeColorMeta);
+    return () => window.cancelAnimationFrame(raf);
+  }, [activeThemeId, config.defaultTheme, mode]);
+
+  useEffect(() => {
+    document.title = config.meta.title;
+  }, [config.meta.title]);
+
+  // Stop any playing audio cleanly when switching templates
+  useEffect(() => {
+    return () => {
+      ambientPlayer.stop();
+    };
+  }, []);
 
   const startMusic = () => {
     if (!config.features.music) return;
@@ -303,6 +338,7 @@ function AppContent() {
 
   const handleSelectTemplate = (nextId: TemplateId) => {
     stopAllAudio();
+    clearCustomPayload();
     setOverrideTheme(null);
     setTemplateId(nextId);
     const nextConfig = TEMPLATE_MAP[nextId];
@@ -315,16 +351,13 @@ function AppContent() {
     const url = new URL(window.location.href);
     url.searchParams.delete('client');
     url.searchParams.delete('theme');
+    url.searchParams.delete('custom');
     url.searchParams.set('template', nextId);
+    url.searchParams.set(
+      'category',
+      nextConfig.category || 'wedding'
+    );
     window.history.replaceState({}, '', url.toString());
-  };
-
-  const handleReplayOpening = () => {
-    if (!hasOpening) return;
-    stopAllAudio();
-    setIsIntroOpen(false);
-    setIntroKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   return (
@@ -364,7 +397,15 @@ function AppContent() {
               onStartPlay={startMusic}
             />
           )}
-          {config.openingStyle === 'tibeb-gate' && (
+          {extraPack && (
+            <EventPackReveal
+              key={`extra-reveal-${introKey}-${templateId}`}
+              pack={extraPack}
+              onOpen={() => setIsIntroOpen(true)}
+              onStartPlay={startMusic}
+            />
+          )}
+          {!extraPack && config.openingStyle === 'tibeb-gate' && (
             <TibebGateReveal
               key={`tibeb-${introKey}-${templateId}`}
               coupleLabel={config.coupleLabel}
@@ -375,7 +416,19 @@ function AppContent() {
               onStartPlay={startMusic}
             />
           )}
-          {(!config.openingStyle || config.openingStyle === 'envelope') && (
+          {!extraPack && config.openingStyle && isCustomRevealStyle(config.openingStyle) && (
+            <TemplateRevealGate
+              key={`reveal-${introKey}-${templateId}`}
+              style={config.openingStyle}
+              coupleLabel={config.coupleLabel}
+              monogram={config.monogram}
+              greeting={config.envelope.greeting}
+              hint={config.envelope.hint}
+              onOpen={() => setIsIntroOpen(true)}
+              onStartPlay={startMusic}
+            />
+          )}
+          {!extraPack && (!config.openingStyle || config.openingStyle === 'envelope') && (
             <Envelope
               key={`env-${introKey}-${templateId}`}
               theme={theme}
@@ -409,26 +462,67 @@ function AppContent() {
         />
       )}
 
-      {/* Distinct Layout View per Template */}
-      {config.id === 'garden' && <GardenTemplate config={config} />}
-      {config.id === 'editorial' && (
-        <EditorialTemplate config={config} theme={theme} />
-      )}
-      {config.id === 'heritage' && (
-        <HeritageTemplate config={config} theme={theme} />
-      )}
-      {config.id === 'savethedate' && <SaveTheDateTemplate config={config} />}
-      {config.id === 'tilet' && <TiletTemplate config={config} />}
-      {config.id === 'meskel' && <MeskelBentoTemplate config={config} />}
-      {config.id === 'jebena' && <JebenaEssentialTemplate config={config} />}
-      {config.id === 'axum' && <AxumRailTemplate config={config} theme={theme} />}
-      {config.id === 'zema' && <ZemaDeckTemplate config={config} theme={theme} />}
-      {config.id === 'lalibela' && (
-        <LalibelaBroadsheetTemplate config={config} theme={theme} />
-      )}
-      {(!config.id || config.id === 'classic') && (
-        <ClassicTemplate config={config} theme={theme} />
-      )}
+      {/* Distinct Layout View per Template (code-split via React.lazy) */}
+      <Suspense fallback={<TemplateFallback />}>
+        {config.id === 'garden' && <GardenTemplate config={config} />}
+        {config.id === 'editorial' && (
+          <EditorialTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'heritage' && (
+          <HeritageTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'savethedate' && <SaveTheDateTemplate config={config} />}
+        {config.id === 'tilet' && <TiletTemplate config={config} />}
+        {config.id === 'meskel' && <MeskelBentoTemplate config={config} />}
+        {config.id === 'jebena' && <JebenaEssentialTemplate config={config} />}
+        {config.id === 'axum' && <AxumRailTemplate config={config} theme={theme} />}
+        {config.id === 'zema' && <ZemaDeckTemplate config={config} theme={theme} />}
+        {config.id === 'lalibela' && (
+          <LalibelaBroadsheetTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-classic' && (
+          <GradClassicTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-editorial' && (
+          <GradEditorialTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-habesha' && (
+          <GradHabeshaTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-essential' && (
+          <GradEssentialTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-premier' && (
+          <GradPremierTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'grad-builder' && (
+          <GradBuilderTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-classic' && (
+          <BsClassicTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-editorial' && (
+          <BsEditorialTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-habesha' && (
+          <BsHabeshaTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-essential' && (
+          <BsEssentialTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-premier' && (
+          <BsPremierTemplate config={config} theme={theme} />
+        )}
+        {config.id === 'bs-builder' && (
+          <BsBuilderTemplate config={config} theme={theme} />
+        )}
+        {extraPack && (
+          <EventShowcaseTemplate pack={extraPack} config={config} theme={theme} />
+        )}
+        {!extraPack && (!config.id || config.id === 'classic') && (
+          <ClassicTemplate config={config} theme={theme} />
+        )}
+      </Suspense>
     </>
   );
 }

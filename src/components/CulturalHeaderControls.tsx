@@ -28,6 +28,7 @@ export default function CulturalHeaderControls({
     <div className={`inline-flex items-center gap-2 ${className}`}>
       {showLocale && (
         <div
+          data-locale-toggle="true"
           className="inline-flex items-center rounded-full border border-current/25 p-0.5 backdrop-blur-sm"
           role="group"
           aria-label="Language switcher"
