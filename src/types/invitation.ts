@@ -1,6 +1,62 @@
-export type ThemeId = 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
-export type TemplateId = 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate' | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela';
-export type OpeningStyle = 'envelope' | 'wax-seal' | 'curtain' | 'tibeb-gate' | 'none';
+export type EventCategory =
+  | 'wedding'
+  | 'graduation'
+  | 'bridal-shower'
+  | 'birthday'
+  | 'baby-shower'
+  | 'confession'
+  | 'proposal'
+  | 'corporate';
+export type ThemeId =
+  | 'espresso' | 'ivory' | 'emerald' | 'editorial' | 'midnight'
+  | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela'
+  | 'grad-classic' | 'grad-editorial' | 'grad-habesha' | 'grad-essential' | 'grad-premier' | 'grad-builder'
+  | 'bs-classic' | 'bs-editorial' | 'bs-habesha' | 'bs-essential' | 'bs-premier' | 'bs-builder'
+  | 'bday-classic' | 'bday-editorial' | 'bday-habesha' | 'bday-essential' | 'bday-premier' | 'bday-builder'
+  | 'baby-classic' | 'baby-editorial' | 'baby-habesha' | 'baby-essential' | 'baby-premier' | 'baby-builder'
+  | 'conf-classic' | 'conf-editorial' | 'conf-habesha' | 'conf-essential' | 'conf-premier' | 'conf-builder'
+  | 'prop-classic' | 'prop-editorial' | 'prop-habesha' | 'prop-essential' | 'prop-premier' | 'prop-builder'
+  | 'corp-classic' | 'corp-editorial' | 'corp-habesha' | 'corp-essential' | 'corp-premier' | 'corp-builder';
+export type TemplateId =
+  | 'classic' | 'garden' | 'editorial' | 'heritage' | 'savethedate'
+  | 'tilet' | 'meskel' | 'jebena' | 'axum' | 'zema' | 'lalibela'
+  | 'grad-classic' | 'grad-editorial' | 'grad-habesha' | 'grad-essential' | 'grad-premier' | 'grad-builder'
+  | 'bs-classic' | 'bs-editorial' | 'bs-habesha' | 'bs-essential' | 'bs-premier' | 'bs-builder'
+  | 'bday-classic' | 'bday-editorial' | 'bday-habesha' | 'bday-essential' | 'bday-premier' | 'bday-builder'
+  | 'baby-classic' | 'baby-editorial' | 'baby-habesha' | 'baby-essential' | 'baby-premier' | 'baby-builder'
+  | 'conf-classic' | 'conf-editorial' | 'conf-habesha' | 'conf-essential' | 'conf-premier' | 'conf-builder'
+  | 'prop-classic' | 'prop-editorial' | 'prop-habesha' | 'prop-essential' | 'prop-premier' | 'prop-builder'
+  | 'corp-classic' | 'corp-editorial' | 'corp-habesha' | 'corp-essential' | 'corp-premier' | 'corp-builder';
+export type OpeningStyle =
+  | 'envelope'
+  | 'wax-seal'
+  | 'curtain'
+  | 'tibeb-gate'
+  | 'editorial-magazine'
+  | 'midnight-iris'
+  | 'meskel-bloom'
+  | 'jebena-steam'
+  | 'axum-monolith'
+  | 'zema-vinyl'
+  | 'lalibela-arch'
+  | 'tassel-turn'
+  | 'editorial-year-wipe'
+  | 'habesha-laurel-gate'
+  | 'campus-pocket-slip'
+  | 'honors-diploma-ribbon'
+  | 'blueprint-fold'
+  | 'champagne-pop'
+  | 'linen-ribbon-fold'
+  | 'shemma-circle-bloom'
+  | 'tea-cup-lift'
+  | 'silk-knot-part'
+  | 'petal-grid-reveal'
+  | 'sparkler-pop' | 'menu-accordion' | 'mesob-circle-lift' | 'ticket-tear' | 'spotlight-sweep' | 'balloon-drift'
+  | 'cloud-part' | 'storybook-flip' | 'cross-halo-bloom' | 'stork-drop' | 'cradle-rock' | 'ribbon-weave'
+  | 'stamp-peel' | 'zine-unfold' | 'wax-heart-glow' | 'cup-steam-fade' | 'keyhole-zoom' | 'polaroid-fan'
+  | 'ring-box-open' | 'editorial-slide' | 'tilet-louver' | 'horizon-rise' | 'diamond-shutter' | 'scroll-reveal'
+  | 'glass-wipe' | 'swiss-bands' | 'gold-divider-part' | 'shutter-drop' | 'badge-scan-wipe' | 'grid-matrix-dissolve'
+  | 'none';
 export type AmbientMood = 'romantic' | 'botanical' | 'regal';
 
 export interface ThemeEnvelopeAssets {
@@ -134,6 +190,7 @@ export interface FeatureFlags {
 
 export interface InvitationConfig {
   id?: TemplateId;
+  category?: EventCategory;
   templateName?: string;
   packageLabel?: string;
   templateSummary?: string;

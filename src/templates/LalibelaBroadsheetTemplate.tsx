@@ -9,7 +9,7 @@ import {
 import PostWeddingShowcase from '../components/cultural/PostWeddingShowcase';
 import SmartRsvpSection from '../components/cultural/SmartRsvpSection';
 import Footer from '../components/Footer';
-import { TILET_COPY_PACK } from '../config/culturalTemplates';
+import { getCopyPack } from '../config/culturalPacks';
 import { useLocale } from '../context/useLocale';
 import { useColorMode } from '../context/useColorMode';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
@@ -71,7 +71,7 @@ export default function LalibelaBroadsheetTemplate({
   config,
   theme,
 }: LalibelaBroadsheetTemplateProps) {
-  const pack = TILET_COPY_PACK;
+  const pack = getCopyPack(config.id);
   const { locale, setLocale } = useLocale();
   const { mode, toggleMode } = useColorMode();
   const [timeLeft, setTimeLeft] = useState(() =>

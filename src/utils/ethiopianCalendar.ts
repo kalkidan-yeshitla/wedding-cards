@@ -269,4 +269,18 @@ export function savePreference(storageKey: string, value: string): void {
   }
 }
 
+/**
+ * Updates a single URL query parameter in place so shared links preserve
+ * the guest's active language, theme mode, or template without reloading.
+ */
+export function syncQueryParam(key: string, value: string): void {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    window.history.replaceState({}, '', url.toString());
+  } catch {
+    // Ignore history API restrictions in embedded frames
+  }
+}
+
 // #endregion

@@ -16,7 +16,7 @@ import CulturalHeaderControls from '../components/CulturalHeaderControls';
 import { ZemaCadenceLines } from '../components/EthiopianMotifs';
 import SmartRsvpSection from '../components/cultural/SmartRsvpSection';
 import Footer from '../components/Footer';
-import { TILET_COPY_PACK } from '../config/culturalTemplates';
+import { getCopyPack } from '../config/culturalPacks';
 import { useLocale } from '../context/useLocale';
 import { useColorMode } from '../context/useColorMode';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendar';
@@ -121,15 +121,17 @@ function ZemaCoverCard({
 }
 
 function ZemaGiftsCard({
+  gifts,
   locale,
   copiedId,
   onCopy,
 }: {
+  gifts: ReturnType<typeof getCopyPack>['gifts'];
   locale: 'en' | 'am';
   copiedId: string | null;
   onCopy: (val: string, id: string) => void;
 }) {
-  const gifts = TILET_COPY_PACK.gifts.slice(0, 2);
+  const shownGifts = gifts.slice(0, 2);
   return (
     <div className="space-y-5">
       <div className="text-center max-w-lg mx-auto">
@@ -141,7 +143,7 @@ function ZemaGiftsCard({
         </h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {gifts.map((gift) => {
+        {shownGifts.map((gift) => {
           const isCopied = copiedId === gift.id;
           return (
             <div
@@ -181,7 +183,7 @@ export default function ZemaDeckTemplate({
   config,
   theme,
 }: ZemaDeckTemplateProps) {
-  const pack = TILET_COPY_PACK;
+  const pack = getCopyPack(config.id);
   const { locale, setLocale } = useLocale();
   const { mode, toggleMode } = useColorMode();
   const [chapter, setChapter] = useState<DeckChapterId>('cover');
@@ -412,7 +414,12 @@ export default function ZemaDeckTemplate({
               )}
 
               {chapter === 'gifts' && (
-                <ZemaGiftsCard locale={locale} copiedId={copiedId} onCopy={handleCopy} />
+                <ZemaGiftsCard
+                  gifts={pack.gifts}
+                  locale={locale}
+                  copiedId={copiedId}
+                  onCopy={handleCopy}
+                />
               )}
             </motion.div>
           </AnimatePresence>

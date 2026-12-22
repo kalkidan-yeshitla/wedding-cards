@@ -24,6 +24,7 @@ export default function FloatingLocaleToggle() {
   return (
     <div className="fixed top-4 right-4 z-[115] inline-flex items-center gap-2">
       <div
+        data-locale-toggle="true"
         className="inline-flex items-center gap-0.5 rounded-full border border-taupe/45 bg-espresso/90 p-1 text-cream shadow-[0_10px_30px_rgba(0,0,0,0.3)] backdrop-blur-md"
         role="group"
         aria-label="Language switcher"

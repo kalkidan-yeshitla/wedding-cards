@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   resolveInitialLocale,
   savePreference,
+  syncQueryParam,
 } from '../utils/ethiopianCalendar';
 import { LocaleContext } from './useLocale';
 import type { LocaleCode } from '../types/cultural';
@@ -26,12 +27,14 @@ export default function LocaleProvider({ children }: { children: ReactNode }) {
   const setLocale = (next: LocaleCode) => {
     setLocaleState(next);
     savePreference(APP_LOCALE_STORAGE_KEY, next);
+    syncQueryParam('lang', next);
   };
 
   const toggleLocale = () => {
     setLocaleState((prev) => {
       const next: LocaleCode = prev === 'en' ? 'am' : 'en';
       savePreference(APP_LOCALE_STORAGE_KEY, next);
+      syncQueryParam('lang', next);
       return next;
     });
   };

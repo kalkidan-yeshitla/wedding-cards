@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   resolveInitialColorMode,
   savePreference,
+  syncQueryParam,
 } from '../utils/ethiopianCalendar';
 import { ColorModeContext } from './useColorMode';
 import type { ColorMode } from '../types/cultural';
@@ -31,12 +32,14 @@ export default function ColorModeProvider({
   const setMode = (next: ColorMode) => {
     setModeState(next);
     savePreference(APP_MODE_STORAGE_KEY, next);
+    syncQueryParam('mode', next);
   };
 
   const toggleMode = () => {
     setModeState((prev) => {
       const next: ColorMode = prev === 'light' ? 'dark' : 'light';
       savePreference(APP_MODE_STORAGE_KEY, next);
+      syncQueryParam('mode', next);
       return next;
     });
   };

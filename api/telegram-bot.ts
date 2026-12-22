@@ -167,6 +167,33 @@ async function sendText(
   }
   return tgCall(botToken, 'sendMessage', payload);
 }
+
+/**
+ * Updates an inline wizard card in place so steps stay inside one clean
+ * message. Falls back to sendMessage if the original message cannot be edited.
+ */
+async function editOrSendText(
+  botToken: string,
+  chatId: number | string,
+  messageId: number | undefined,
+  text: string,
+  keyboard?: InlineButton[][]
+): Promise<boolean> {
+  if (messageId !== undefined) {
+    const payload: Record<string, unknown> = {
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      parse_mode: 'HTML',
+    };
+    if (keyboard) {
+      payload.reply_markup = { inline_keyboard: keyboard };
+    }
+    const edited = await tgCall(botToken, 'editMessageText', payload);
+    if (edited) return true;
+  }
+  return sendText(botToken, chatId, text, keyboard);
+}
 // #endregion
 
 // #region Bilingual Menus & Stateless Builder Keyboards
@@ -178,13 +205,13 @@ function buildWelcomeView(
     lang,
     [
       '<b>Welcome to Vowly Digital</b> ✨',
-      'Modern &amp; Ethiopian digital wedding invitations — bilingual (EN/አማ), Light &amp; Dark mode, dual calendars &amp; smart RSVP.',
+      'Modern &amp; Ethiopian digital invitations for weddings, bridal showers, graduations, birthdays, Kiristina, confessions, proposals &amp; corporate events — bilingual (EN/አማ), Light &amp; Dark mode &amp; smart RSVP.',
       '',
       'Choose an option below to explore or start your booking:',
     ].join('\n'),
     [
       '<b>እንኳን ወደ Vowly Digital (ቫውሊ ዲጂታል) በደህና መጡ</b> ✨',
-      'ዘመናዊ እና ባህላዊ የኢትዮጵያ ዲጂታል የሰርግ ግብዣዎች — EN/አማ፣ ብርሃን/ጨለማ፣ ድርብ ካሌንደር እና RSVP።',
+      'ዘመናዊ እና ባህላዊ የኢትዮጵያ ዲጂታል የሰርግ፣ የብራይዳል ሻወር እና የምረቃ ግብዣዎች — EN/አማ፣ ብርሃን/ጨለማ፣ ድርብ ካሌንደር እና RSVP።',
       '',
       'ለማየት ወይም ጥቅል ለመምረጥ ከታች ይጫኑ፡',
     ].join('\n')
@@ -193,7 +220,7 @@ function buildWelcomeView(
   const keyboard: InlineButton[][] = [];
   if (demoUrl) {
     keyboard.push([
-      { text: pick(lang, 'Explore 11 Live Designs', '11 ዲዛይኖችን ይመልከቱ'), url: demoUrl },
+      { text: pick(lang, 'Explore 53 Live Designs', '53 ዲዛይኖችን ይመልከቱ'), url: demoUrl },
     ]);
   }
   keyboard.push(
@@ -237,12 +264,24 @@ function buildPricingView(
     [{ text: pick(lang, 'Start Package Selection', 'ጥቅል መምረጥ ጀምር'), callback_data: `s:${lang}` }],
   ];
   if (demoUrl) {
-    keyboard.push([
-      {
-        text: pick(lang, 'Open Interactive Builder', 'የቀጥታ ጥቅል መምረጫ'),
-        url: `${demoUrl}/?template=jebena`,
-      },
-    ]);
+    keyboard.push(
+      [
+        {
+          text: pick(lang, 'Wedding Builder', 'የሰርግ መምረጫ'),
+          url: `${demoUrl}/?template=jebena&category=wedding`,
+        },
+        {
+          text: pick(lang, 'Bridal Builder', 'ብራይዳል መምረጫ'),
+          url: `${demoUrl}/?template=bs-builder&category=bridal-shower`,
+        },
+      ],
+      [
+        {
+          text: pick(lang, 'Graduation Builder', 'የምረቃ መምረጫ'),
+          url: `${demoUrl}/?template=grad-builder&category=graduation`,
+        },
+      ]
+    );
   }
   keyboard.push([{ text: pick(lang, 'Back to Menu', 'ወደ ዋና ማውጫ'), callback_data: `m:${lang}` }]);
   return { text, keyboard };
@@ -385,7 +424,7 @@ async function handleLeadConfirm(
       '<b>Request received!</b> 🎉\nPlease reply with your <b>wedding date</b> and preferred <b>phone number or template name</b> so our team can prepare your quote.',
       '<b>ጥያቄዎ ደርሶናል!</b> 🎉\nእባክዎ <b>የሰርግ ቀንዎን</b> እና <b>ስልክ ቁጥርዎን ወይም የመረጡትን ቴምፕሌት</b> ይላኩልን።'
     );
-    await sendText(env.botToken, chatId, reply, [
+    await editOrSendText(env.botToken, chatId, callback.message?.message_id, reply, [
       [{ text: pick(lang, 'Back to Menu', 'ወደ ዋና ማውጫ'), callback_data: `m:${lang}` }],
     ]);
   }
@@ -419,7 +458,13 @@ async function handleCallback(env: BotEnv, callback: TgCallbackQuery): Promise<v
 
   const view = staticViews[prefix] ?? buildStepView(prefix, payload, lang);
   if (view) {
-    await sendText(env.botToken, chatId, view.text, view.keyboard);
+    await editOrSendText(
+      env.botToken,
+      chatId,
+      callback.message?.message_id,
+      view.text,
+      view.keyboard
+    );
   }
 }
 // #endregion
@@ -491,7 +536,7 @@ async function handleMessage(env: BotEnv, message: TgMessage): Promise<void> {
   }
   if (text.startsWith('/templates')) {
     const msg = env.demoUrl
-      ? `Explore all 11 live designs here: ${escapeHtmlSafe(env.demoUrl)}`
+      ? `Explore all 53 live designs across 8 categories: ${escapeHtmlSafe(env.demoUrl)}`
       : 'Our live showcase link will be added shortly.';
     await sendText(env.botToken, message.chat.id, msg);
     return;
